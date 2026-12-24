@@ -34,8 +34,8 @@ public partial class App
         // with the moving background on, panels get a little more transparent so the picture shows through
         if (Experimental.On("app.movingBackground"))
         {
-            if (dark) { Put("Panel", "#A61A1B20"); Put("Side", "#4D000000"); }
-            else { Put("Panel", "#B3FFFFFF"); Put("Side", "#66FFFFFF"); }
+            if (dark) { Put("Panel", "#A61A1B20"); Put("Side", "#4D000000"); Put("Line", "#1AFFFFFF"); }
+            else { Put("Panel", "#B3FFFFFF"); Put("Side", "#66FFFFFF"); Put("Line", "#16000000"); }
         }
     }
 }

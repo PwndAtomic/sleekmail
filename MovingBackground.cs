@@ -17,7 +17,7 @@ namespace SleekMail;
 /// Experimental moving background: a slow Ken-Burns slideshow of high-quality public photos behind the whole window,
 /// with an optional soft blur (pre-rendered once, so it costs nothing per frame) and a dimming layer.
 /// </summary>
-public sealed class BackgroundLayer : Grid
+public sealed class BackgroundLayer : Panel
 {
     public static BackgroundLayer? Instance { get; private set; }
 
@@ -56,7 +56,6 @@ public sealed class BackgroundLayer : Grid
         IsHitTestVisible = false;
         ClipToBounds = true;
         Visibility = Visibility.Collapsed;
-        Grid.SetRowSpan(this, 2);
         foreach (var img in _img)
         {
             img.Stretch = Stretch.UniformToFill;
@@ -70,6 +69,18 @@ public sealed class BackgroundLayer : Grid
         Children.Add(_dim);
         _timer.Tick += async (_, _) => await ShowNextAsync();
         _touch.Tick += async (_, _) => { _touch.Stop(); await ShowCurrentAsync(); };
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        foreach (UIElement c in InternalChildren) c.Measure(new Size(0, 0));
+        return new Size(0, 0);
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        foreach (UIElement c in InternalChildren) c.Arrange(new Rect(0, 0, finalSize.Width, finalSize.Height));
+        return finalSize;
     }
 
     /// <summary>Connects the layer to the main window so it can pause while the window is minimised or hidden.</summary>

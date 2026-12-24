@@ -62,7 +62,7 @@ public partial class MainWindow
         res["BrowserTab"] = (Style)XamlReader.Parse("""
 <Style XMLNS TargetType="ListBoxItem">
   <Setter Property="Foreground" Value="{DynamicResource Fg}"/>
-  <Setter Property="Margin" Value="1,0,0,0"/>
+  <Setter Property="Margin" Value="5,0,0,0"/>
   <Setter Property="Cursor" Value="Hand"/>
   <Setter Property="Template">
     <Setter.Value>
@@ -71,7 +71,7 @@ public partial class MainWindow
           <Border x:Name="Bg" CornerRadius="12,12,0,0" Background="{DynamicResource Tint}" Opacity="0"/>
           <Border x:Name="Sel" CornerRadius="12,12,0,0" Background="{DynamicResource Panel}" Opacity="0"/>
           <Rectangle x:Name="Ul" Height="2" VerticalAlignment="Bottom" Fill="{DynamicResource Accent}" Margin="12,0" Opacity="0" RadiusX="1" RadiusY="1"/>
-          <ContentPresenter Margin="12,8,6,8" VerticalAlignment="Center"/>
+          <ContentPresenter Margin="16,10,8,10" VerticalAlignment="Center"/>
         </Grid>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True">
@@ -158,7 +158,7 @@ public partial class MainWindow
 
         var plus = new Button
         {
-            Style = (Style)res["ToolBtn"], ToolTip = "Nieuw tabblad (Ctrl+T)", Margin = new Thickness(4, 0, 0, 4), Padding = new Thickness(9, 5, 9, 5),
+            Style = (Style)res["ToolBtn"], ToolTip = "Nieuw tabblad (Ctrl+T)", Margin = new Thickness(10, 0, 0, 6), Padding = new Thickness(11, 7, 11, 7),
             Content = UI.Glyph("\uE710", 13)
         };
         System.Windows.Automation.AutomationProperties.SetName(plus, "Nieuw tabblad");
@@ -170,7 +170,7 @@ public partial class MainWindow
         var stripBorder = new Border
         {
             Background = new SolidColorBrush(Color.FromArgb(0x1A, 0, 0, 0)),
-            BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(10, 4, 10, 0), Child = strip
+            BorderThickness = new Thickness(0, 0, 0, 1), Padding = new Thickness(20, 8, 20, 0), Child = strip
         };
         stripBorder.SetResourceReference(Border.BorderBrushProperty, "Line");
         stripBorder.MouseLeftButtonDown += (_, e) =>
