@@ -52,6 +52,20 @@ public class CachedMessage
             return d.Year.ToString();
         }
     }
+    public string PreviewClean
+    {
+        get
+        {
+            var p = Preview ?? "";
+            if (p.IndexOf('<') >= 0)
+            {
+                p = System.Text.RegularExpressions.Regex.Replace(p, @"<(style|script)[^>]*>.*?</\1>|<!--.*?-->|<[^>]+>|<[^>]*$", " ", System.Text.RegularExpressions.RegexOptions.Singleline | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                p = System.Net.WebUtility.HtmlDecode(p);
+            }
+            p = System.Text.RegularExpressions.Regex.Replace(p, @"\s+", " ").Trim();
+            return p.Length > 220 ? p.Substring(0, 220) : p;
+        }
+    }
     public string Initial => string.IsNullOrWhiteSpace(Sender) ? "?" : char.ToUpperInvariant(Sender.Trim()[0]).ToString();
     public Brush AvatarBrush => UI.AvatarBrushFor(string.IsNullOrEmpty(SenderEmail) ? Sender : SenderEmail);
     public string MsgId() => AccountId + "|" + Folder + "|" + Uid;

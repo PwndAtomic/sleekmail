@@ -57,14 +57,13 @@
             </Grid.ColumnDefinitions>
 
             <!-- Sidebar -->
-            <DockPanel Grid.Column="0" Background="{DynamicResource Side}">
+            <Border Grid.Column="0" Background="{DynamicResource Side}" CornerRadius="18" BorderBrush="{DynamicResource Line}" BorderThickness="1" Margin="0,0,0,16" ClipToBounds="True"><DockPanel>
                 <WrapPanel x:Name="MailboxTabs" DockPanel.Dock="Top" Margin="14,14,14,8" />
                 <TreeView x:Name="FolderTree" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Fg}"
                           SelectedItemChanged="FolderTree_SelectedItemChanged" Padding="10,4,10,10"
                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                           AutomationProperties.Name="Mappenlijst" />
-            </DockPanel>
-
+            </DockPanel></Border>
             <Thumb Grid.Column="1" DragDelta="SideSplitter_DragDelta" DragCompleted="Splitter_DragCompleted" Cursor="SizeWE" Background="Transparent" Opacity="0" />
 
             <!-- Message list card -->
@@ -76,7 +75,7 @@
                         <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource Muted}"
                                    Margin="14,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False" />
                     </Grid>
-                    <ListBox x:Name="QuickFilter" DockPanel.Dock="Top" Background="Transparent" BorderThickness="0" Margin="12,4,12,6"
+                    <ListBox x:Name="QuickFilter" DockPanel.Dock="Top" Background="Transparent" BorderThickness="0" Margin="12,4,12,6" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              ItemContainerStyle="{StaticResource ChipItem}" SelectionChanged="QuickFilter_SelectionChanged"
                              AutomationProperties.Name="Snelle filters" FontSize="12">
                         <ListBox.ItemsPanel>
@@ -156,7 +155,7 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Grid Width="40" Height="40" VerticalAlignment="Top" Margin="0,2,14,0">
+                                    <Grid Width="36" Height="36" VerticalAlignment="Top" Margin="0,2,14,0">
                                         <Ellipse Fill="{Binding AvatarBrush}" />
                                         <TextBlock Text="{Binding Initial}" Foreground="White" FontWeight="SemiBold" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         <Ellipse Width="12" Height="12" Fill="{DynamicResource Accent}" Stroke="{DynamicResource StrokeBase}" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-3,0">
@@ -234,7 +233,7 @@
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
-                                        <TextBlock Text="{Binding Preview}" Opacity="0.64" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                        <TextBlock Text="{Binding PreviewClean}" Opacity="0.64" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                                     </StackPanel>
                                     <Border Tag="actions" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-5,-4,0" CornerRadius="10" Background="{DynamicResource Overlay}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="2">
                                         <Border.Style>
@@ -279,9 +278,9 @@
 
             <!-- Reader -->
             <DockPanel Grid.Column="4">
-                <Border x:Name="HeaderCard" DockPanel.Dock="Top" Padding="30,12,30,20" Visibility="Collapsed" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+                <Border x:Name="HeaderCard" DockPanel.Dock="Top" Padding="22,14,22,14" Margin="6,0,10,10" CornerRadius="18" Background="{DynamicResource Overlay}" Visibility="Collapsed" BorderBrush="{DynamicResource Line}" BorderThickness="1">
                     <StackPanel>
-                        <TextBlock x:Name="TxtSubject" Tag="noloc" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,18" />
+                        <TextBlock x:Name="TxtSubject" Tag="noloc" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" />
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="48" />
@@ -289,9 +288,9 @@
                                 <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Button x:Name="BtnAvatar" Grid.Column="0" Width="40" Height="40" Click="BtnAvatar_Click" Style="{StaticResource ToolBtn}"
+                            <Button x:Name="BtnAvatar" Grid.Column="0" Width="36" Height="36" Click="BtnAvatar_Click" Style="{StaticResource ToolBtn}"
                                     Padding="0" HorizontalAlignment="Left" AutomationProperties.Name="Contactkaart openen">
-                                <Border x:Name="AvatarBorder" Width="40" Height="40" CornerRadius="20" Background="{DynamicResource Accent}">
+                                <Border x:Name="AvatarBorder" Width="40" Height="40" CornerRadius="18" Background="{DynamicResource Accent}">
                                     <TextBlock x:Name="TxtAvatar" Tag="noloc" Text="?" Foreground="White" FontWeight="SemiBold" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                             </Button>
@@ -307,7 +306,7 @@
                         <WrapPanel x:Name="AttachmentChips" Margin="0,14,0,0" />
                     </StackPanel>
                 </Border>
-                <wv2:WebView2 x:Name="ReaderView" />
+                <wv2:WebView2 x:Name="ReaderView" Margin="6,0,10,16" />
             </DockPanel>
         </Grid>
     </Grid>

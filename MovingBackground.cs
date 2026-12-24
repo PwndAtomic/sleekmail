@@ -43,7 +43,7 @@ public sealed class BackgroundLayer : Panel
 
     private static HttpClient CreateHttp()
     {
-        var h = new HttpClient { Timeout = TimeSpan.FromSeconds(45) };
+        var h = new HttpClient { Timeout = TimeSpan.FromSeconds(120), MaxResponseContentBufferSize = 40_000_000 };
         h.DefaultRequestHeaders.UserAgent.ParseAdd("SleekMail/5.4 (personal desktop app)");
         return h;
     }
@@ -276,16 +276,27 @@ public sealed class BackgroundLayer : Panel
                 break;
             case "nasa":
             {
-                var key = string.IsNullOrWhiteSpace(s.BgNasaKey) ? "DEMO_KEY" : s.BgNasaKey.Trim();
-                var json = await Http.GetStringAsync("https://api.nasa.gov/planetary/apod?api_key=" + Uri.EscapeDataString(key) + "&count=12", ct);
-                using var doc = JsonDocument.Parse(json);
-                foreach (var e in doc.RootElement.EnumerateArray())
+                var topics = new[] { "nebula", "galaxy", "earth from space", "aurora", "hubble", "webb telescope", "milky way", "solar eclipse", "mars surface", "moon surface" };
+                foreach (var topic in topics.OrderBy(_ => _rnd.Next()).Take(3))
                 {
-                    if (!e.TryGetProperty("media_type", out var mt) || mt.GetString() != "image") continue;
-                    string? u = null;
-                    if (uhd && e.TryGetProperty("hdurl", out var hd)) u = hd.GetString();
-                    if (string.IsNullOrEmpty(u) && e.TryGetProperty("url", out var nu)) u = nu.GetString();
-                    if (!string.IsNullOrEmpty(u)) urls.Add(u);
+                    try
+                    {
+                        var json = await Http.GetStringAsync("https://images-api.nasa.gov/search?media_type=image&page_size=40&year_start=2008&q=" + Uri.EscapeDataString(topic), ct);
+                        using var doc = JsonDocument.Parse(json);
+                        var found = new List<string>();
+                        foreach (var it in doc.RootElement.GetProperty("collection").GetProperty("items").EnumerateArray())
+                        {
+                            var data = it.GetProperty("data")[0];
+                            if (data.GetProperty("media_type").GetString() != "image") continue;
+                            var nid = data.GetProperty("nasa_id").GetString();
+                            if (string.IsNullOrEmpty(nid) || nid.Contains(' ')) continue;
+                            if (it.TryGetProperty("links", out var lk) && lk.GetArrayLength() > 0 && lk[0].TryGetProperty("width", out var lw) && lk[0].TryGetProperty("height", out var lh) && lw.GetInt32() < lh.GetInt32() * 1.2) continue;
+                            found.Add("https://images-assets.nasa.gov/image/" + nid + "/" + nid + (uhd ? "~orig.jpg" : "~large.jpg"));
+                        }
+                        urls.AddRange(found.OrderBy(_ => _rnd.Next()).Take(6));
+                    }
+                    catch (OperationCanceledException) { throw; }
+                    catch { }
                 }
                 break;
             }
@@ -337,7 +348,10 @@ public sealed class BackgroundLayer : Panel
         try
         {
             Directory.CreateDirectory(CacheDir);
-            var bytes = await Http.GetByteArrayAsync(url, ct);
+            byte[] bytes;
+            try { bytes = await Http.GetByteArrayAsync(url, ct); }
+            catch (OperationCanceledException) { throw; }
+            catch when (url.Contains("~orig.")) { bytes = await Http.GetByteArrayAsync(url.Replace("~orig.", "~large."), ct); }
             if (bytes.Length < 20000) return null;
             var tmp = path + ".part";
             await File.WriteAllBytesAsync(tmp, bytes, ct);

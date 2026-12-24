@@ -168,7 +168,9 @@ public static class UI
         el.RenderTransform = tr;
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
         tr.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(fromY, 0, TimeSpan.FromMilliseconds(ms)) { EasingFunction = ease });
-        el.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(ms)) { EasingFunction = ease });
+        var fa = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(ms)) { EasingFunction = ease };
+        fa.Completed += (_, _) => { el.BeginAnimation(UIElement.OpacityProperty, null); el.Opacity = 1; el.RenderTransform = Transform.Identity; };
+        el.BeginAnimation(UIElement.OpacityProperty, fa);
     }
 
     public static TextBlock Glyph(string glyph, double size = 16) => new()
