@@ -3,7 +3,7 @@ name: Bouwen
 on:
   push:
     paths:
-      - 'tools/patch_5_3.py'
+      - 'tools/patch_*.py'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
@@ -28,16 +28,18 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Patch toepassen
+      - name: Patches toepassen
         id: patch
         continue-on-error: true
         shell: bash
         run: |
-          if [ -f tools/patch_5_3.py ]; then
-            python tools/patch_5_3.py . 2>&1 | tee patch-log.txt
-          else
-            echo "geen patch, alleen bouwen" | tee patch-log.txt
-          fi
+          echo "start" > patch-log.txt
+          for p in tools/patch_*.py; do
+            if [ -f "$p" ]; then
+              echo "== $p" | tee -a patch-log.txt
+              python "$p" . 2>&1 | tee -a patch-log.txt
+            fi
+          done
 
       - name: Bouwen
         id: build
@@ -83,12 +85,14 @@ jobs:
           git push -f origin build-logs
 
       - name: Resultaat committen
-        if: steps.build.outcome == 'success' && hashFiles('tools/patch_5_3.py') != ''
+        if: steps.build.outcome == 'success' && hashFiles('tools/patch_*.py') != ''
         shell: bash
         run: |
+          msg="Patch toegepast"
+          if [ -f tools/commit-message.txt ]; then msg="$(cat tools/commit-message.txt)"; fi
           rm -rf tools patch-log.txt build-log.txt build-errors.txt build-tail.txt publish
           git config user.name github-actions
           git config user.email github-actions@users.noreply.github.com
           git add -A
-          git commit -m "Foto's en Drive verwijderd, e-mailtab verbeterd (5.3)"
+          git commit -m "$msg"
           git push
