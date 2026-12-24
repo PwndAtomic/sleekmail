@@ -285,6 +285,7 @@ public partial class MainWindow
     private void InitSectionButtons()
     {
         InitMailExtras();
+        InitBackground();
         Loc.LanguageChanged += () =>
         {
             try

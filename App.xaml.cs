@@ -194,6 +194,7 @@ public partial class App : Application
             Put("Fg", "#FFFFFFFF"); Put("Muted", "#FFD2D2D2"); Put("Line", "#C8FFFFFF");
         }
 
+        TweakPalette(s, dark);
         if (!UI.UseBackdrop(s)) UI.SolidifyBackgrounds();
     }
 

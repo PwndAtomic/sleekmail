@@ -23,6 +23,7 @@ public static class Experimental
         new("mail.greeting", "E-mail", "Begroeting in lege leesweergave", "Goedemorgen/-middag/-avond in plaats van 'Geen bericht geselecteerd'.", false),
         new("mail.senderMarquee", "E-mail", "Afzendernaam loopt als lopende band", "Een lange afzendernaam schuift als een lopende band wanneer de actieknoppen hem bedekken.", true),
         new("mail.typeToSearch", "E-mail", "Typ om te zoeken", "Begin met typen in de lijst om meteen in het zoekveld te beginnen.", false),
+        new("app.movingBackground", "Algemeen", "Bewegende achtergrond", "Rustige bewegende foto's achter de app, met zachte vervaging. Alle opties staan onder Instellingen > Bewegende achtergrond.", false),
         new("app.smoothScroll", "Algemeen", "Vloeiend scrollen", "Wielscrollen met versnelling en uitloop overal in de app.", true),
         new("app.autoHideScrollbars", "Algemeen", "Scrollbalken automatisch verbergen", "Uit = scrollbalken blijven zichtbaar.", true),
         new("app.sidebarAnim", "Algemeen", "Zijbalk schuift open/dicht", "Animatie bij Ctrl+B.", true),

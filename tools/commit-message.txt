@@ -1,1 +1,0 @@
-Interface ruimer en rustiger, kleurprofielen, bewegende achtergrond (experimenteel, 5.4)

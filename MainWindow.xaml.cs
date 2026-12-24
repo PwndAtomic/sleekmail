@@ -260,9 +260,9 @@ public partial class MainWindow : Window
         MsgList.FontSize = s.ListFontSize;
         var pad = s.ListDensity switch
         {
-            "Compact" => new Thickness(10, 4, 10, 4),
-            "Ruim" => new Thickness(10, 12, 10, 12),
-            _ => new Thickness(10, 8, 10, 8)
+            "Compact" => new Thickness(12, 6, 12, 6),
+            "Ruim" => new Thickness(12, 16, 12, 16),
+            _ => new Thickness(12, 10, 12, 10)
         };
         Application.Current.Resources["RowPad"] = pad;
         if (_webViewReady) ReaderView.ZoomFactor = s.ReaderZoom;
@@ -951,7 +951,7 @@ public partial class MainWindow : Window
         const string common = "::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:transparent;border-radius:8px;border:3px solid transparent;background-clip:content-box}html:hover::-webkit-scrollbar-thumb{background-color:rgba(128,128,128,.55)}::-webkit-scrollbar-thumb:hover{background-color:rgba(128,128,128,.85)}html,body{margin:0;background:transparent;font-family:'Segoe UI Variable Text','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}img{max-width:100%;height:auto}";
         string css = lightCard
             ? common + "body{padding:18px 20px}.paper{background:#fff;color:#1d1d1f;border-radius:16px;padding:24px;overflow:auto;max-width:920px;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0," + (dark ? ".45" : ".12") + ");border:1px solid rgba(0,0,0,.06)}.paper a{color:#0a66d6}"
-            : common + "body{color:" + fg + ";font-size:15px;line-height:1.65;padding:22px 28px}.wrap{max-width:820px;margin:0 auto;word-wrap:break-word}a{color:" + accent + ";text-decoration:none}a:hover{text-decoration:underline}blockquote{margin:8px 0;padding:3px 0 3px 14px;border-left:3px solid " + accent + ";opacity:.78;border-radius:2px}.sp{height:.8em}";
+            : common + "body{color:" + fg + ";font-size:15px;line-height:1.72;padding:30px 40px}.wrap{max-width:860px;margin:0 auto;word-wrap:break-word}a{color:" + accent + ";text-decoration:none}a:hover{text-decoration:underline}blockquote{margin:8px 0;padding:3px 0 3px 14px;border-left:3px solid " + accent + ";opacity:.78;border-radius:2px}.sp{height:.8em}";
 
         var full = "<!doctype html><html><head><meta charset='utf-8'><meta name='color-scheme' content='" + (dark ? "dark" : "light") + "'>" + csp + "<style>" + css + "</style></head><body>" +
                    (lightCard ? "<div class='paper'>" + body + "</div>" : "<div class='wrap'>" + body + "</div>") + "</body></html>";

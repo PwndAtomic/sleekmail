@@ -14,53 +14,53 @@
         </Grid.RowDefinitions>
 
         <!-- Toolbar -->
-        <DockPanel Grid.Row="0" Margin="12,10,12,8">
+        <DockPanel Grid.Row="0" Margin="18,14,18,12">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
 
-                <Button x:Name="BtnMore" Style="{StaticResource ToolBtn}" Click="BtnMore_Click" Padding="9,6,9,6" AutomationProperties.Name="Meer acties" />
-                <Button x:Name="BtnSettings" Style="{StaticResource ToolBtn}" Click="BtnSettings_Click" Padding="9,6,9,6" AutomationProperties.Name="Instellingen" />
+                <Button x:Name="BtnMore" Style="{StaticResource ToolBtn}" Click="BtnMore_Click" Padding="12,8,12,8" AutomationProperties.Name="Meer acties" />
+                <Button x:Name="BtnSettings" Style="{StaticResource ToolBtn}" Click="BtnSettings_Click" Padding="12,8,12,8" AutomationProperties.Name="Instellingen" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Button x:Name="BtnNew" Style="{StaticResource AccentBtn}" Click="BtnNew_Click" AutomationProperties.Name="Nieuw bericht" Margin="0,0,10,0" />
-                <Border Background="{DynamicResource Soft}" CornerRadius="13" Padding="2" Margin="0,0,8,0">
+                <Border Background="{DynamicResource Soft}" CornerRadius="14" Padding="3" Margin="0,0,14,0">
                     <StackPanel Orientation="Horizontal">
-                        <Button x:Name="BtnReply" Style="{StaticResource ToolBtn}" Click="BtnReply_Click" Padding="9,6,9,6" AutomationProperties.Name="Beantwoorden" />
-                        <Button x:Name="BtnReplyAll" Style="{StaticResource ToolBtn}" Click="BtnReplyAll_Click" Padding="9,6,9,6" AutomationProperties.Name="Allen beantwoorden" />
-                        <Button x:Name="BtnForward" Style="{StaticResource ToolBtn}" Click="BtnForward_Click" Padding="9,6,9,6" AutomationProperties.Name="Doorsturen" />
+                        <Button x:Name="BtnReply" Style="{StaticResource ToolBtn}" Click="BtnReply_Click" Padding="12,8,12,8" AutomationProperties.Name="Beantwoorden" />
+                        <Button x:Name="BtnReplyAll" Style="{StaticResource ToolBtn}" Click="BtnReplyAll_Click" Padding="12,8,12,8" AutomationProperties.Name="Allen beantwoorden" />
+                        <Button x:Name="BtnForward" Style="{StaticResource ToolBtn}" Click="BtnForward_Click" Padding="12,8,12,8" AutomationProperties.Name="Doorsturen" />
                     </StackPanel>
                 </Border>
-                <Border Background="{DynamicResource Soft}" CornerRadius="13" Padding="2" Margin="0,0,8,0">
+                <Border Background="{DynamicResource Soft}" CornerRadius="14" Padding="3" Margin="0,0,14,0">
                     <StackPanel Orientation="Horizontal">
-                        <Button x:Name="BtnArchive" Style="{StaticResource ToolBtn}" Click="BtnArchive_Click" Padding="9,6,9,6" AutomationProperties.Name="Archiveren" />
-                        <Button x:Name="BtnDelete" Style="{StaticResource ToolBtn}" Click="BtnDelete_Click" Padding="9,6,9,6" AutomationProperties.Name="Verwijderen" />
-                        <Button x:Name="BtnMove" Style="{StaticResource ToolBtn}" Click="BtnMove_Click" Padding="9,6,9,6" AutomationProperties.Name="Verplaatsen" />
+                        <Button x:Name="BtnArchive" Style="{StaticResource ToolBtn}" Click="BtnArchive_Click" Padding="12,8,12,8" AutomationProperties.Name="Archiveren" />
+                        <Button x:Name="BtnDelete" Style="{StaticResource ToolBtn}" Click="BtnDelete_Click" Padding="12,8,12,8" AutomationProperties.Name="Verwijderen" />
+                        <Button x:Name="BtnMove" Style="{StaticResource ToolBtn}" Click="BtnMove_Click" Padding="12,8,12,8" AutomationProperties.Name="Verplaatsen" />
                     </StackPanel>
                 </Border>
-                <Border Background="{DynamicResource Soft}" CornerRadius="13" Padding="2" Margin="0,0,8,0">
+                <Border Background="{DynamicResource Soft}" CornerRadius="14" Padding="3" Margin="0,0,14,0">
                     <StackPanel Orientation="Horizontal">
-                        <Button x:Name="BtnRead" Style="{StaticResource ToolBtn}" Click="BtnRead_Click" Padding="9,6,9,6" AutomationProperties.Name="Gelezen of ongelezen" />
-                        <Button x:Name="BtnFlag" Style="{StaticResource ToolBtn}" Click="BtnFlag_Click" Padding="9,6,9,6" AutomationProperties.Name="Markeren met vlag" />
-                        <Button x:Name="BtnAttach" Style="{StaticResource ToolBtn}" Click="BtnAttach_Click" Padding="9,6,9,6" AutomationProperties.Name="Bijlagen opslaan" />
+                        <Button x:Name="BtnRead" Style="{StaticResource ToolBtn}" Click="BtnRead_Click" Padding="12,8,12,8" AutomationProperties.Name="Gelezen of ongelezen" />
+                        <Button x:Name="BtnFlag" Style="{StaticResource ToolBtn}" Click="BtnFlag_Click" Padding="12,8,12,8" AutomationProperties.Name="Markeren met vlag" />
+                        <Button x:Name="BtnAttach" Style="{StaticResource ToolBtn}" Click="BtnAttach_Click" Padding="12,8,12,8" AutomationProperties.Name="Bijlagen opslaan" />
                     </StackPanel>
                 </Border>
-                <Button x:Name="BtnRefresh" Style="{StaticResource ToolBtn}" Click="BtnRefresh_Click" Padding="9,6,9,6" AutomationProperties.Name="Vernieuwen" />
+                <Button x:Name="BtnRefresh" Style="{StaticResource ToolBtn}" Click="BtnRefresh_Click" Padding="12,8,12,8" AutomationProperties.Name="Vernieuwen" />
             </StackPanel>
         </DockPanel>
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition x:Name="ColSide" Width="250" MinWidth="180" />
-                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="10" />
                 <ColumnDefinition x:Name="ColList" Width="350" MinWidth="240" />
-                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="10" />
                 <ColumnDefinition Width="*" MinWidth="280" />
             </Grid.ColumnDefinitions>
 
             <!-- Sidebar -->
             <DockPanel Grid.Column="0" Background="{DynamicResource Side}">
-                <WrapPanel x:Name="MailboxTabs" DockPanel.Dock="Top" Margin="10,10,10,4" />
+                <WrapPanel x:Name="MailboxTabs" DockPanel.Dock="Top" Margin="14,14,14,8" />
                 <TreeView x:Name="FolderTree" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Fg}"
-                          SelectedItemChanged="FolderTree_SelectedItemChanged" Padding="6,2,6,6"
+                          SelectedItemChanged="FolderTree_SelectedItemChanged" Padding="10,4,10,10"
                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                           AutomationProperties.Name="Mappenlijst" />
             </DockPanel>
@@ -70,13 +70,13 @@
             <!-- Message list card -->
             <Border Grid.Column="2" Background="{DynamicResource Panel}" CornerRadius="18" Margin="0,0,0,10" BorderBrush="{DynamicResource Line}" BorderThickness="1" ClipToBounds="True">
                 <DockPanel>
-                    <Grid DockPanel.Dock="Top" Margin="10,10,10,4">
-                        <TextBox x:Name="SearchBox" Height="28" Padding="30,0,8,0" VerticalContentAlignment="Center"
+                    <Grid DockPanel.Dock="Top" Margin="14,14,14,8">
+                        <TextBox x:Name="SearchBox" Height="34" Padding="38,0,10,0" VerticalContentAlignment="Center"
                                  TextChanged="SearchBox_TextChanged" AutomationProperties.Name="Zoeken in berichten" />
                         <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource Muted}"
-                                   Margin="10,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False" />
+                                   Margin="14,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False" />
                     </Grid>
-                    <ListBox x:Name="QuickFilter" DockPanel.Dock="Top" Background="Transparent" BorderThickness="0" Margin="8,2,8,2"
+                    <ListBox x:Name="QuickFilter" DockPanel.Dock="Top" Background="Transparent" BorderThickness="0" Margin="12,4,12,6"
                              ItemContainerStyle="{StaticResource ChipItem}" SelectionChanged="QuickFilter_SelectionChanged"
                              AutomationProperties.Name="Snelle filters" FontSize="12">
                         <ListBox.ItemsPanel>
@@ -89,7 +89,7 @@
                         <ListBoxItem Content="Met vlag" Tag="Vlag" />
                         <ListBoxItem Content="Bijlagen" Tag="Bijlage" />
                     </ListBox>
-                    <TextBlock x:Name="TxtListInfo" Tag="noloc" DockPanel.Dock="Top" Opacity="0.55" FontSize="11.5" Margin="16,0,14,2" />
+                    <TextBlock x:Name="TxtListInfo" Tag="noloc" DockPanel.Dock="Top" Opacity="0.55" FontSize="11.5" Margin="18,0,16,6" />
                     <ListBox x:Name="MsgList" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Fg}"
                              ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True"
                              VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.IsVirtualizingWhenGrouping="True"
@@ -99,7 +99,7 @@
                             <Style TargetType="ListBoxItem">
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                 <Setter Property="Padding" Value="{DynamicResource RowPad}" />
-                                <Setter Property="Margin" Value="6,1,6,1" />
+                                <Setter Property="Margin" Value="8,2,8,2" />
                                 <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
                                 <Setter Property="Template">
                                     <Setter.Value>
@@ -156,7 +156,7 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Grid Width="40" Height="40" VerticalAlignment="Top" Margin="0,2,11,0">
+                                    <Grid Width="40" Height="40" VerticalAlignment="Top" Margin="0,2,14,0">
                                         <Ellipse Fill="{Binding AvatarBrush}" />
                                         <TextBlock Text="{Binding Initial}" Foreground="White" FontWeight="SemiBold" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         <Ellipse Width="12" Height="12" Fill="{DynamicResource Accent}" Stroke="{DynamicResource StrokeBase}" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-2,-3,0">
@@ -222,7 +222,7 @@
                                                 <TextBlock Text="{Binding DateDisplay}" Opacity="0.65" Margin="7,0,0,0" FontSize="11.5" />
                                             </StackPanel>
                                         </Grid>
-                                        <TextBlock Text="{Binding Subject}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0">
+                                        <TextBlock Text="{Binding Subject}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="FontWeight" Value="Normal" />
@@ -234,7 +234,7 @@
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
-                                        <TextBlock Text="{Binding Preview}" Opacity="0.58" FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding Preview}" Opacity="0.64" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
                                     </StackPanel>
                                     <Border Tag="actions" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-5,-4,0" CornerRadius="10" Background="{DynamicResource Overlay}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="2">
                                         <Border.Style>
@@ -279,9 +279,9 @@
 
             <!-- Reader -->
             <DockPanel Grid.Column="4">
-                <Border x:Name="HeaderCard" DockPanel.Dock="Top" Padding="22,6,22,14" Visibility="Collapsed" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+                <Border x:Name="HeaderCard" DockPanel.Dock="Top" Padding="30,12,30,20" Visibility="Collapsed" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
                     <StackPanel>
-                        <TextBlock x:Name="TxtSubject" Tag="noloc" FontSize="21" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,12" />
+                        <TextBlock x:Name="TxtSubject" Tag="noloc" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,18" />
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="48" />
@@ -302,9 +302,9 @@
                             </StackPanel>
                             <Button x:Name="BtnLoadRemote" Grid.Column="2" Content="Externe afbeeldingen laden" Style="{StaticResource AccentBtn}" Padding="12,5,12,5" FontSize="12"
                                     Visibility="Collapsed" Click="BtnLoadRemote_Click" VerticalAlignment="Center" />
-                            <Button x:Name="BtnCopyAddr" Grid.Column="3" Style="{StaticResource ToolBtn}" Padding="9,6,9,6" VerticalAlignment="Center" Click="BtnCopyAddr_Click" AutomationProperties.Name="Afzenderadres kopiëren" />
+                            <Button x:Name="BtnCopyAddr" Grid.Column="3" Style="{StaticResource ToolBtn}" Padding="12,8,12,8" VerticalAlignment="Center" Click="BtnCopyAddr_Click" AutomationProperties.Name="Afzenderadres kopiëren" />
                         </Grid>
-                        <WrapPanel x:Name="AttachmentChips" Margin="0,10,0,0" />
+                        <WrapPanel x:Name="AttachmentChips" Margin="0,14,0,0" />
                     </StackPanel>
                 </Border>
                 <wv2:WebView2 x:Name="ReaderView" />

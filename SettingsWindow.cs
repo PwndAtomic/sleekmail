@@ -9,7 +9,7 @@ using System.Windows.Media;
 
 namespace SleekMail;
 
-public class SettingsWindow : Window
+public partial class SettingsWindow : Window
 {
     private readonly MailService _mail;
     private readonly MainWindow _main;
@@ -75,6 +75,7 @@ public class SettingsWindow : Window
 
         AddPage("Uiterlijk", "\uE790", "Algemeen", BuildAppearancePage);
         AddPage("Taal en regio", "\uE774", "Algemeen", BuildLanguagePage);
+        AddPage("Bewegende achtergrond", BgGlyph, "Algemeen", BuildBackgroundPage);
         AddPage("Meldingen en achtergrond", "\uEA8F", "Algemeen", BuildNotificationsPage);
         AddPage("Lezen en lijst", "\uE8A5", "E-mail", BuildReadingPage);
         AddPage("Accounts", "\uE77B", "E-mail", null, _pageAccounts);
@@ -139,7 +140,7 @@ public class SettingsWindow : Window
         {
             Content = row,
             Style = (Style)Application.Current.Resources["ToolBtn"],
-            Margin = new Thickness(8, 1, 8, 1),
+            Margin = new Thickness(10, 3, 10, 3),
             HorizontalContentAlignment = HorizontalAlignment.Left
         };
         AutomationProperties.SetName(b, "Instellingenpagina " + p.Title);
@@ -179,7 +180,7 @@ public class SettingsWindow : Window
 
     private static FrameworkElement SliderRow(string label, double min, double max, double value, Func<double, string> fmt, Action<double> set)
     {
-        var sp = new StackPanel { Margin = new Thickness(0, 0, 0, 8) };
+        var sp = new StackPanel { Margin = new Thickness(0, 0, 0, 14) };
         var head = new DockPanel();
         var val = new TextBlock { Text = fmt(value), Opacity = 0.75, FontSize = 11.5, Tag = "noloc" };
         DockPanel.SetDock(val, Dock.Right);
@@ -262,7 +263,7 @@ public class SettingsWindow : Window
         return new Border
         {
             Background = (Brush)Application.Current.Resources["Panel"],
-            CornerRadius = new CornerRadius(14), Padding = new Thickness(14), Margin = new Thickness(0, 0, 8, 12),
+            CornerRadius = new CornerRadius(14), Padding = new Thickness(20), Margin = new Thickness(0, 0, 12, 18),
             Child = new StackPanel { Children = { CardHeader("Experimenteel"), sp } }
         };
     }
@@ -280,7 +281,7 @@ public class SettingsWindow : Window
 
     private static FrameworkElement CardHeader(string title)
     {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 14) };
         if (CardGlyphs.TryGetValue(title, out var glyph))
         {
             var icon = new TextBlock
@@ -304,8 +305,8 @@ public class SettingsWindow : Window
         {
             Background = (Brush)Application.Current.Resources["Panel"],
             CornerRadius = new CornerRadius(10),
-            Padding = new Thickness(14),
-            Margin = new Thickness(0, 0, 8, 12),
+            Padding = new Thickness(20),
+            Margin = new Thickness(0, 0, 12, 18),
             Child = sp
         };
     }
@@ -319,7 +320,7 @@ public class SettingsWindow : Window
 
     private static FrameworkElement LabeledField(string label, Control input)
     {
-        var sp = new StackPanel { Margin = new Thickness(0, 0, 10, 8) };
+        var sp = new StackPanel { Margin = new Thickness(0, 0, 14, 14) };
         sp.Children.Add(new TextBlock { Text = label, Opacity = 0.75, FontSize = 11.5, Margin = new Thickness(0, 0, 0, 2), TextWrapping = TextWrapping.Wrap });
         input.MinHeight = Math.Max(input.MinHeight, 26);
         AutomationProperties.SetName(input, label);
@@ -363,7 +364,7 @@ public class SettingsWindow : Window
 
     private static FrameworkElement Toggle(string label, bool value, Action<bool> set)
     {
-        var cb = new CheckBox { Content = label, IsChecked = value, Margin = new Thickness(0, 4, 10, 4) };
+        var cb = new CheckBox { Content = label, IsChecked = value, Margin = new Thickness(0, 7, 14, 7) };
         AutomationProperties.SetName(cb, label);
         cb.Checked += (_, _) => set(true);
         cb.Unchecked += (_, _) => set(false);
@@ -372,7 +373,7 @@ public class SettingsWindow : Window
 
     private static FrameworkElement Chips(string label, (string Text, string Value)[] options, string current, Action<string> set)
     {
-        var sp = new StackPanel { Margin = new Thickness(0, 0, 0, 6) };
+        var sp = new StackPanel { Margin = new Thickness(0, 0, 0, 14) };
         sp.Children.Add(new TextBlock { Text = label, Opacity = 0.75, FontSize = 11.5, Margin = new Thickness(0, 0, 0, 4) });
         var lb = new ListBox
         {
@@ -479,6 +480,7 @@ public class SettingsWindow : Window
             Chips("Glas (Liquid Glass)", new[] { ("Uit", "Uit"), ("Getint", "Getint"), ("Helder", "Helder") }, s.GlassStyle,
                 v => { s.GlassStyle = v; Db.Save(); App.ApplyThemeResources(s); App.RefreshWindows(); }),
             Chips("Accentkleur", AccentOptions, s.AccentColor, v => { s.AccentColor = v; App.ApplyThemeResources(s); App.RefreshWindows(); }),
+            Chips("Kleurprofiel", new[] { ("Standaard", "Standaard"), ("Zacht", "Zacht"), ("Diep", "Diep") }, s.ColorProfile, v => { s.ColorProfile = v; Db.Save(); App.ApplyThemeResources(s); App.RefreshWindows(); }),
             TextField("Eigen accentkleur (#RRGGBB)", s.AccentColor, v =>
             {
                 if (!System.Text.RegularExpressions.Regex.IsMatch(v, "^#[0-9A-Fa-f]{6}$")) return;

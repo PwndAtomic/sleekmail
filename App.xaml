@@ -23,7 +23,7 @@
         <SolidColorBrush x:Key="Track" Color="#40FFFFFF" />
         <SolidColorBrush x:Key="Overlay" Color="#E61C1C1F" />
         <SolidColorBrush x:Key="StrokeBase" Color="#FF1C1C1F" />
-        <Thickness x:Key="RowPad">10,8,10,8</Thickness>
+        <Thickness x:Key="RowPad">12,10,12,10</Thickness>
 
         <!-- Modern overlay scrollbars: slim rounded thumb, auto-hide (shown while scrolling or hovering) -->
         <Style x:Key="ScrollPageBtn" TargetType="RepeatButton">
