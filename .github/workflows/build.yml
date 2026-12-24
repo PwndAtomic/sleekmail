@@ -1,0 +1,94 @@
+name: Bouwen
+
+on:
+  push:
+    paths:
+      - 'tools/patch_5_3.py'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Git instellen
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Patch toepassen
+        id: patch
+        continue-on-error: true
+        shell: bash
+        run: |
+          if [ -f tools/patch_5_3.py ]; then
+            python tools/patch_5_3.py . 2>&1 | tee patch-log.txt
+          else
+            echo "geen patch, alleen bouwen" | tee patch-log.txt
+          fi
+
+      - name: Bouwen
+        id: build
+        if: steps.patch.outcome == 'success'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          dotnet publish SleekMail.csproj -c Release *> build-log.txt
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Fouten verzamelen
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path build-log.txt) {
+            Select-String -Path build-log.txt -Pattern ': error ' | ForEach-Object { $_.Line.Trim() } | Sort-Object -Unique | Out-File -Encoding utf8 build-errors.txt
+            Get-Content build-log.txt -Tail 25 | Out-File -Encoding utf8 build-tail.txt
+          }
+
+      - name: Programma bewaren
+        if: steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SleekMail-exe
+          path: publish/SleekMail.exe
+
+      - name: Logs publiceren
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/logrepo"
+          cd "$RUNNER_TEMP/logrepo"
+          git init -q -b build-logs
+          for f in patch-log.txt build-log.txt build-errors.txt build-tail.txt; do
+            if [ -f "$GITHUB_WORKSPACE/$f" ]; then cp "$GITHUB_WORKSPACE/$f" .; fi
+          done
+          echo "patch=${{ steps.patch.outcome }} build=${{ steps.build.outcome }} run=${{ github.run_id }}" > status.txt
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -q -m "build logs"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push -f origin build-logs
+
+      - name: Resultaat committen
+        if: steps.build.outcome == 'success' && hashFiles('tools/patch_5_3.py') != ''
+        shell: bash
+        run: |
+          rm -rf tools patch-log.txt build-log.txt build-errors.txt build-tail.txt publish
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A
+          git commit -m "Foto's en Drive verwijderd, e-mailtab verbeterd (5.3)"
+          git push
