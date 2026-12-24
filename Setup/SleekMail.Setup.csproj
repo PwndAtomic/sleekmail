@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>SleekMail-Setup</AssemblyName>
+    <RootNamespace>SleekMail.Setup</RootNamespace>
+    <Version>5.2.0</Version>
+    <ApplicationIcon>..\Assets\icon.ico</ApplicationIcon>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+    <NoWarn>$(NoWarn);CS8618;CS8600;CS8602;CS8604;CA1416;NU1701</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The finished SleekMail.exe is embedded in the setup program (copied here by build-setup.bat). -->
+    <EmbeddedResource Include="payload\SleekMail.exe" LogicalName="payload.exe" />
+  </ItemGroup>
+</Project>

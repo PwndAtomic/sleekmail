@@ -1,0 +1,12 @@
+bin/
+obj/
+publish/
+setup-output/
+Setup/payload/
+Setup/bin/
+Setup/obj/
+build-log.txt
+setup-log.txt
+SleekMail-Setup.exe
+.vs/
+*.user
