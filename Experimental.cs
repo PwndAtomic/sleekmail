@@ -11,25 +11,6 @@ public static class Experimental
 
     public static readonly ExpFeature[] All =
     {
-        new("photos.hoverLift", "Foto's", "Foto tilt op bij hover", "De foto onder de muis wordt iets groter, met een zachte waas eromheen.", true),
-        new("photos.hoverRing", "Foto's", "Lichte rand bij hover", "Een dunne lichte rand rond de foto onder de muis.", true),
-        new("photos.hoverHeart", "Foto's", "Hartje voor snel favoriet", "Hartje rechtsonder bij hover; klikken zet de foto in Favorieten.", true),
-        new("photos.hoverDate", "Foto's", "Datum tonen bij hover", "Toont de datum van de foto onder de muis.", false),
-        new("photos.hoverName", "Foto's", "Bestandsnaam tonen bij hover", "Toont de bestandsnaam van de foto onder de muis.", false),
-        new("photos.fadeIn", "Foto's", "Miniaturen faden in", "Miniaturen verschijnen met een zachte overgang.", true),
-        new("photos.roundCorners", "Foto's", "Afgeronde hoeken", "Uit = vrijwel rechte hoeken.", true),
-        new("photos.videoBadge", "Foto's", "Video-badge", "Toont een afspeel-badge op video's.", true),
-        new("photos.cloudBadge", "Foto's", "Wolk-badge", "Toont een wolkje bij foto's die nog niet gedownload zijn.", true),
-        new("photos.ctrlWheelZoom", "Foto's", "Ctrl + wiel = miniatuurgrootte", "Zoomt het raster en houdt je scrollpositie vast.", true),
-        new("photos.spaceQuickLook", "Foto's", "Spatie opent foto onder de muis", "Snel bekijken met de spatiebalk.", true),
-        new("photos.viewerZoomAnim", "Foto's", "Vloeiend zoomen in de viewer", "Zoomt animerend naar de muisaanwijzer.", true),
-        new("photos.viewerFadeIn", "Foto's", "Viewer fade in/uit", "De foto-viewer verschijnt en verdwijnt met een overgang.", true),
-        new("photos.selectionTitle", "Foto's", "Selectieteller in venstertitel", "Toont '3 geselecteerd' in de titel van het Foto's-venster.", false),
-        new("photos.liveWatch", "Foto's", "Map automatisch volgen", "Nieuwe foto's van iCloud verschijnen vanzelf.", true),
-        new("photos.hoverImageZoom", "Foto's", "Foto zoomt mee bij hover", "De afbeelding zelf zoomt een beetje in terwijl de foto omhoog komt.", true),
-        new("photos.hoverDimOthers", "Foto's", "Andere foto's dimmen bij hover", "De overige foto's in de rij worden zachter terwijl één foto omhoog is.", false),
-        new("photos.fileTypeBadge", "Foto's", "Bestandstype-badge", "Toont een klein label (PNG, HEIC, MOV…) op foto's die geen JPG zijn.", false),
-        new("photos.hoverHandCursor", "Foto's", "Handje als muisaanwijzer", "De muisaanwijzer wordt een handje boven een foto.", true),
         new("mail.rowNudge", "E-mail", "Rij schuift op bij hover", "Een bericht in de lijst schuift een paar pixels op onder de muis.", false),
         new("mail.rowTooltip", "E-mail", "Voorbeeldtekst als tooltip", "Toont afzender, onderwerp en begin van het bericht bij hover.", false),
         new("mail.rowFadeIn", "E-mail", "Rijen faden in", "Nieuwe rijen in de lijst verschijnen met een zachte overgang.", false),
@@ -52,11 +33,9 @@ public static class Experimental
         new("app.tabDoubleClickNew", "Algemeen", "Dubbelklik op tabbalk = nieuw tabblad", "Dubbelklik op een lege plek in de tabbalk.", true),
         new("app.windowFade", "Algemeen", "Vensters faden in", "Zachte overgang bij het openen van vensters.", true),
         new("app.themeCrossfade", "Algemeen", "Overgang bij thema-wissel", "Korte fade wanneer het thema verandert.", true),
-        new("app.hiResThumbs", "Algemeen", "Miniaturen in hoge resolutie", "Uit = maximaal 320 px (minder geheugen op 4K-schermen).", true),
         new("app.frame120", "Algemeen", "Tot 120 beelden per seconde", "Hoger frame-plafond voor animaties (herstart nodig).", true),
         new("app.taskbarBadge", "Algemeen", "Ongelezen-badge op de taakbalk", "Toont het aantal ongelezen berichten als rode badge op het taakbalkpictogram.", true),
         new("app.trayUnread", "Algemeen", "Ongelezen in systeemvak-tooltip", "De tooltip van het systeemvakpictogram toont het aantal ongelezen berichten.", true),
-        new("drive.thumbs", "Drive", "Miniaturen in Drive", "Uit = alleen pictogrammen (minder dataverkeer).", true)
     };
 
     private static readonly Dictionary<string, bool> Defaults = All.ToDictionary(f => f.Id, f => f.Default);

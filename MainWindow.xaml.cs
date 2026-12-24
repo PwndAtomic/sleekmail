@@ -98,6 +98,7 @@ public partial class MainWindow : Window
         InitToolbarLabels();
         InitTray();
         MsgList.ItemsSource = _messages;
+        ApplyGrouping();
         InitBrowserTabs();
         InitSectionButtons();
         TaskbarItemInfo = new TaskbarItemInfo();
@@ -683,6 +684,7 @@ public partial class MainWindow : Window
         _suppressSelect = true;
         _messages = new ObservableCollection<CachedMessage>();
         MsgList.ItemsSource = _messages;
+        ApplyGrouping();
         _suppressSelect = false;
         _selectedMsg = null;
         LoadFolderFromCache();
@@ -791,6 +793,7 @@ public partial class MainWindow : Window
             }
         }
         finally { _suppressSelect = false; }
+        UpdateListInfo(target);
     }
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => ApplySearchAndDiff();
@@ -809,7 +812,8 @@ public partial class MainWindow : Window
         AvatarBorder.Background = msg.AvatarBrush;
         TxtSubject.Text = msg.Subject;
         TxtFromDate.Text = string.IsNullOrWhiteSpace(msg.SenderEmail) ? msg.Sender : msg.Sender + "  ·  " + msg.SenderEmail;
-        TxtDate.Text = msg.DateLocal.ToString("dddd d MMMM yyyy, HH:mm", System.Globalization.CultureInfo.GetCultureInfo("nl-BE"));
+        TxtDate.Text = msg.DateLocal.ToString("dddd d MMMM yyyy, HH:mm", System.Globalization.CultureInfo.CurrentCulture);
+        TxtTo.Text = "";
         AttachmentChips.Children.Clear();
         BtnLoadRemote.Visibility = Visibility.Collapsed;
         if (HeaderCard.Visibility != Visibility.Visible) HeaderCard.Visibility = Visibility.Visible;
@@ -823,6 +827,7 @@ public partial class MainWindow : Window
             var mime = await GetMimeFastAsync(acc, msg);
             if (seq != _renderSeq || mime == null) return;
             _selectedMime = mime;
+            ShowRecipients(mime, msg);
 
             if (msg.Unread)
             {
@@ -1628,7 +1633,6 @@ public partial class MainWindow : Window
                 new("Glas: uit", "\uE790", () => SetGlass("Uit")),
                 new("Glas: getint (Liquid Glass)", "\uE790", () => SetGlass("Getint")),
                 new("Glas: helder (Liquid Glass)", "\uE790", () => SetGlass("Helder")),
-                new("Google Drive openen", "\uE753", () => BtnDrive_Click(this, new RoutedEventArgs())),
                 new("Thema: donker", "\uE708", () => App.SetTheme("Donker")),
                 new("Thema: licht", "\uE706", () => App.SetTheme("Licht")),
                 new("Thema: automatisch (systeem)", "\uE770", () => App.SetTheme("Systeem")),
@@ -1637,7 +1641,6 @@ public partial class MainWindow : Window
                 new("Alles als gelezen markeren", "\uE73E", MarkAllReadCurrent),
                 new("Inzoomen", "\uE8A3", () => AdjustZoom(0.1)),
                 new("Uitzoomen", "\uE71F", () => AdjustZoom(-0.1)),
-                new("Foto's openen", "\uEB9F", ShowPhotosFromPalette),
                 new("Nieuw tabblad", "\uE710", NewTab),
                 new("Bericht in nieuw tabblad openen", "\uE8A7", OpenSelectedInTab),
                 new("Afsluiten", "\uE711", ExitApp)

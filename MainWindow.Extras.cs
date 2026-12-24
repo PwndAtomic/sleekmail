@@ -59,8 +59,6 @@ public partial class MainWindow
         App.RefreshWindows();
     }
 
-    // ---- standalone sections: photos, Google Drive
-    private PhotosWindow? _photosWin;
 
     private void AttachToNewMail(List<string> paths)
     {
@@ -75,29 +73,6 @@ public partial class MainWindow
         catch (Exception ex) { App.LogCrash("AttachToNewMail", ex); MessageBox.Show(ex.Message); }
     }
 
-    public void OpenPhotos()
-    {
-        try
-        {
-            if (_photosWin != null) { _photosWin.Activate(); return; }
-            _photosWin = new PhotosWindow(AttachToNewMail);
-            _photosWin.Closed += (_, _) => _photosWin = null;
-            _photosWin.Show();
-        }
-        catch (Exception ex) { App.LogCrash("OpenPhotos", ex); MessageBox.Show(ex.Message, "Foto's"); }
-    }
-
-    private void BtnPhotos_Click(object sender, RoutedEventArgs e) => OpenPhotos();
-
-    private async void BtnDrive_Click(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            await GoogleAccess.GetTokenAsync();          // signs in on first use
-            new CloudBrowserWindow(new DriveProvider(), AttachToNewMail).Show();
-        }
-        catch (Exception ex) { App.LogCrash("Drive", ex); MessageBox.Show(ex.Message, "Google Drive"); }
-    }
 
     private static T? FindByTag<T>(DependencyObject root, string tag) where T : FrameworkElement
     {
@@ -309,6 +284,7 @@ public partial class MainWindow
 
     private void InitSectionButtons()
     {
+        InitMailExtras();
         Loc.LanguageChanged += () =>
         {
             try
@@ -369,10 +345,6 @@ public partial class MainWindow
         };
         SmoothScroll.Attach(MsgList);
         SmoothScroll.Attach(FolderTree);
-        BtnPhotos.Content = UI.IconLabel("\uEB9F", "Foto's");
-        BtnDrive.Content = UI.IconLabel("\uE753", "Drive");
-        BtnPhotos.ToolTip = "Foto's (iCloud en Google) - Ctrl+Shift+P";
-        BtnDrive.ToolTip = "Google Drive verbinden en bladeren";
     }
 
     private void ToggleTheme() => App.SetTheme(App.IsDark ? "Licht" : "Donker");
@@ -471,7 +443,6 @@ public partial class MainWindow
         if (k == Key.F1 || (ctrl && (k == Key.OemQuestion || k == Key.Oem2))) { ShowShortcuts(); return Done(); }
         if (ctrl && shift && k == Key.D) { ToggleTheme(); return Done(); }
         if (ctrl && shift && k == Key.G) { CycleGlass(); return Done(); }
-        if (ctrl && shift && k == Key.P) { OpenPhotos(); return Done(); }
         if (ctrl && !shift && k >= Key.D1 && k <= Key.D9) { SelectTabIndex(k - Key.D1); return Done(); }
         if (ctrl && !shift && k == Key.B) { ToggleSidebar(); return Done(); }
         if (ctrl && !shift && (k == Key.OemPlus || k == Key.Add)) { AdjustZoom(0.1); return Done(); }

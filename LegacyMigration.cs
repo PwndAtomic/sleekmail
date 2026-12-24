@@ -45,10 +45,7 @@ public static class LegacyMigration
                     else Db.AddContactTo(data, "", raw);
                 }
 
-            if (root.TryGetProperty("PhotoFavs", out var pf) && pf.ValueKind == JsonValueKind.Array)
-                foreach (var f in pf.EnumerateArray())
-                    if (f.ValueKind == JsonValueKind.String && f.GetString() is { Length: > 0 } s) data.PhotoFavs.Add(s);
-
+            
             return data;
         }
         catch (Exception ex)
@@ -155,9 +152,6 @@ public static class LegacyMigration
         s.WindowHeight = D(st, "WinH", s.WindowHeight);
         s.SidebarWidth = D(st, "SidebarWidth", s.SidebarWidth);
         s.ListWidth = D(st, "ListWidth", s.ListWidth);
-        s.PhotoRoot = S(st, "PhotoRoot", s.PhotoRoot);
-        s.PhotoTarget = I(st, "PhotoTarget", s.PhotoTarget);
-        s.PhotoMode = S(st, "PhotoMode", s.PhotoMode);
 
         var accent = S(st, "Accent", "Blauw");
         foreach (var (name, hex) in MainWindow.AccentPresets)

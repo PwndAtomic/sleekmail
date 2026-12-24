@@ -384,7 +384,6 @@ public partial class MainWindow
         UI.FadeIn(_contentGrid, 140);
     }
 
-    public void ShowPhotosFromPalette() => OpenPhotos();
 
     // ====================================================================== message tabs
     private void OpenSelectedInTab()
@@ -451,7 +450,7 @@ public partial class MainWindow
         _tvAvatar.Background = msg.AvatarBrush;
         _tvSubject.Text = msg.Subject;
         _tvFrom.Text = string.IsNullOrWhiteSpace(msg.SenderEmail) ? msg.Sender : msg.Sender + "  ·  " + msg.SenderEmail;
-        _tvDate.Text = msg.DateLocal.ToString("dddd d MMMM yyyy, HH:mm", System.Globalization.CultureInfo.GetCultureInfo("nl-BE"));
+        _tvDate.Text = msg.DateLocal.ToString("dddd d MMMM yyyy, HH:mm", System.Globalization.CultureInfo.CurrentCulture);
         _tvChips.Children.Clear();
         _tvRemote.Visibility = Visibility.Collapsed;
 

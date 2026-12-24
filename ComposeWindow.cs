@@ -54,14 +54,14 @@ public class ComposeWindow : Window
         Loaded += (_, _) => { UI.ApplyMica(this, Db.Settings.UseMica); if (Content is UIElement ui) UI.FadeSlide(ui, 10, 260); };
 
         _editor.SpellCheck.IsEnabled = true;
-        _editor.Language = XmlLanguage.GetLanguage("nl-BE");
+        _editor.Language = XmlLanguage.GetLanguage(Loc.Lang == "en" ? "en-GB" : Loc.Lang == "fr" ? "fr-FR" : "nl-BE");
         _editor.Foreground = (Brush)Application.Current.Resources["Fg"];
         _editor.CaretBrush = (Brush)Application.Current.Resources["Fg"];
         var pStyle = new Style(typeof(Paragraph));
         pStyle.Setters.Add(new Setter(Block.MarginProperty, new Thickness(0, 0, 0, 4)));
         _editor.Resources.Add(typeof(Paragraph), pStyle);
         _subjectBox.SpellCheck.IsEnabled = true;
-        _subjectBox.Language = XmlLanguage.GetLanguage("nl-BE");
+        _subjectBox.Language = XmlLanguage.GetLanguage(Loc.Lang == "en" ? "en-GB" : Loc.Lang == "fr" ? "fr-FR" : "nl-BE");
         AutomationProperties.SetName(_editor, "Berichttekst");
         AutomationProperties.SetName(_toBox, "Aan");
         AutomationProperties.SetName(_subjectBox, "Onderwerp");

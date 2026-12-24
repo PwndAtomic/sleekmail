@@ -27,9 +27,29 @@ public class CachedMessage
             var d = DateLocal;
             var today = DateTime.Today;
             if (d.Date == today) return d.ToString("HH:mm");
-            if (d.Date == today.AddDays(-1)) return "gisteren";
-            if ((today - d.Date).TotalDays < 7) return d.ToString("ddd", CultureInfo.GetCultureInfo("nl-BE"));
+            if (d.Date == today.AddDays(-1)) return Loc.T("gisteren");
+            if ((today - d.Date).TotalDays < 7) return d.ToString("ddd", CultureInfo.CurrentCulture);
             return d.ToString("dd/MM/yy");
+        }
+    }
+    public string DateGroup
+    {
+        get
+        {
+            var d = DateLocal.Date;
+            var today = DateTime.Today;
+            if (d >= today) return Loc.T("Vandaag");
+            if (d == today.AddDays(-1)) return Loc.T("Gisteren");
+            double days = (today - d).TotalDays;
+            if (days < 7) return Loc.T("Deze week");
+            if (days < 14) return Loc.T("Vorige week");
+            if (d.Year == today.Year && d.Month == today.Month) return Loc.T("Eerder deze maand");
+            if (d.Year == today.Year)
+            {
+                var m = d.ToString("MMMM", CultureInfo.CurrentCulture);
+                return m.Length > 0 ? char.ToUpper(m[0]) + m.Substring(1) : m;
+            }
+            return d.Year.ToString();
         }
     }
     public string Initial => string.IsNullOrWhiteSpace(Sender) ? "?" : char.ToUpperInvariant(Sender.Trim()[0]).ToString();

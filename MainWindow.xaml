@@ -16,12 +16,7 @@
         <!-- Toolbar -->
         <DockPanel Grid.Row="0" Margin="12,10,12,8">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                <Border Background="{DynamicResource Soft}" CornerRadius="13" Padding="2" Margin="0,0,8,0">
-                    <StackPanel Orientation="Horizontal">
-                        <Button x:Name="BtnPhotos" Style="{StaticResource ToolBtn}" Click="BtnPhotos_Click" Padding="9,6,9,6" AutomationProperties.Name="Foto's openen" />
-                        <Button x:Name="BtnDrive" Style="{StaticResource ToolBtn}" Click="BtnDrive_Click" Padding="9,6,9,6" AutomationProperties.Name="Google Drive openen" />
-                    </StackPanel>
-                </Border>
+
                 <Button x:Name="BtnMore" Style="{StaticResource ToolBtn}" Click="BtnMore_Click" Padding="9,6,9,6" AutomationProperties.Name="Meer acties" />
                 <Button x:Name="BtnSettings" Style="{StaticResource ToolBtn}" Click="BtnSettings_Click" Padding="9,6,9,6" AutomationProperties.Name="Instellingen" />
             </StackPanel>
@@ -94,9 +89,10 @@
                         <ListBoxItem Content="Met vlag" Tag="Vlag" />
                         <ListBoxItem Content="Bijlagen" Tag="Bijlage" />
                     </ListBox>
+                    <TextBlock x:Name="TxtListInfo" Tag="noloc" DockPanel.Dock="Top" Opacity="0.55" FontSize="11.5" Margin="16,0,14,2" />
                     <ListBox x:Name="MsgList" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Fg}"
                              ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True"
-                             VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.VirtualizationMode="Recycling"
+                             VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.IsVirtualizingWhenGrouping="True"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              SelectionChanged="MsgList_SelectionChanged" AutomationProperties.Name="Berichtenlijst">
                         <ListBox.ItemContainerStyle>
@@ -266,6 +262,15 @@
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" FontSize="11" FontWeight="SemiBold" Opacity="0.55" Margin="16,12,0,4" />
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
                     </ListBox>
                 </DockPanel>
             </Border>
@@ -282,6 +287,7 @@
                                 <ColumnDefinition Width="48" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Button x:Name="BtnAvatar" Grid.Column="0" Width="40" Height="40" Click="BtnAvatar_Click" Style="{StaticResource ToolBtn}"
                                     Padding="0" HorizontalAlignment="Left" AutomationProperties.Name="Contactkaart openen">
@@ -292,9 +298,11 @@
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Name="TxtFromDate" Tag="noloc" FontWeight="SemiBold" Cursor="Hand" MouseLeftButtonUp="TxtFromDate_Click" TextTrimming="CharacterEllipsis" />
                                 <TextBlock x:Name="TxtDate" Tag="noloc" Opacity="0.6" FontSize="12" />
+                            <TextBlock x:Name="TxtTo" Tag="noloc" Opacity="0.6" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
                             </StackPanel>
                             <Button x:Name="BtnLoadRemote" Grid.Column="2" Content="Externe afbeeldingen laden" Style="{StaticResource AccentBtn}" Padding="12,5,12,5" FontSize="12"
                                     Visibility="Collapsed" Click="BtnLoadRemote_Click" VerticalAlignment="Center" />
+                            <Button x:Name="BtnCopyAddr" Grid.Column="3" Style="{StaticResource ToolBtn}" Padding="9,6,9,6" VerticalAlignment="Center" Click="BtnCopyAddr_Click" AutomationProperties.Name="Afzenderadres kopiëren" />
                         </Grid>
                         <WrapPanel x:Name="AttachmentChips" Margin="0,10,0,0" />
                     </StackPanel>

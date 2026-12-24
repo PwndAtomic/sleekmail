@@ -80,7 +80,6 @@ public class SettingsWindow : Window
         AddPage("Accounts", "\uE77B", "E-mail", null, _pageAccounts);
         AddPage("Regels", "\uE71C", "E-mail", null, _pageRules);
         AddPage("Synchronisatie en cache", "\uE895", "E-mail", BuildSyncPage);
-        AddPage("Foto's en Drive", "\uEB9F", "Media", BuildPhotosPage);
         AddPage("Experimenteel", "\uE9D9", "Geavanceerd", BuildExperimentalPage);
         AddPage("Verbindingen (OAuth)", "\uE8D7", "Geavanceerd", BuildOAuthPage);
         AddPage("Onderhoud en info", "\uE946", "Geavanceerd", BuildMaintenancePage);
@@ -199,35 +198,10 @@ public class SettingsWindow : Window
         return sp;
     }
 
-    private static Border BuildHoverCard()
-    {
-        var s = Db.Settings;
-        return Card("Foto-hover (Foto's)",
-            new TextBlock
-            {
-                Text = "Instellingen voor de hover-animatie op foto's. Het voorbeeld toont de wijzigingen meteen.",
-                TextWrapping = TextWrapping.Wrap, Opacity = 0.7, FontSize = 12, Margin = new Thickness(0, 0, 0, 8)
-            },
-            new HoverPreview(),
-            SliderRow("Snelheid", 0.3, 3, s.HoverSpeed, v => v.ToString("0.0") + "×", v => s.HoverSpeed = Math.Round(v, 2)),
-            SliderRow("Sterkte", 0, 2.5, s.HoverStrength, v => Math.Round(v * 100) + "%", v => s.HoverStrength = Math.Round(v, 2)),
-            SliderRow("Dekking", 0, 1, s.HoverOpacity, v => Math.Round(v * 100) + "%", v => s.HoverOpacity = Math.Round(v, 2)),
-            Chips("Kleur", new[]
-            {
-                ("Wit", "#FFFFFF"), ("IJsblauw", "#ECF3FF"), ("Blauw", "#0A84FF"), ("Indigo", "#5E5CE6"), ("Paars", "#BF5AF2"),
-                ("Roze", "#FF375F"), ("Oranje", "#FF9F0A"), ("Groen", "#30D158"), ("Zwart", "#000000")
-            }, s.HoverColor, v => { s.HoverColor = v; Db.Save(); }),
-            ActionBtn("Hover-instellingen herstellen", false, () =>
-            {
-                s.HoverSpeed = 1; s.HoverStrength = 1; s.HoverOpacity = 1; s.HoverColor = "#ECF3FF";
-                Db.Save();
-                MessageBox.Show("Hover-instellingen hersteld. Heropen deze pagina om de schuifjes bij te werken.", "SleekMail");
-            }));
-    }
 
     private static readonly Dictionary<string, string> GroupGlyphs = new()
     {
-        ["Foto's"] = "\uEB9F", ["E-mail"] = "\uE715", ["Algemeen"] = "\uE713", ["Drive"] = "\uE753"
+        ["E-mail"] = "\uE715", ["Algemeen"] = "\uE713"
     };
 
     private static Border BuildExperimentalCard()
@@ -299,7 +273,7 @@ public class SettingsWindow : Window
         ["Scrollen en tooltips"] = "\uE7C9", ["Taal / Language / Langue"] = "\uE774", ["Voorbeeld van datum en tijd"] = "\uE121",
         ["Berichten lezen"] = "\uE8A5", ["Berichtenlijst"] = "\uE8FD", ["Acties en bevestigingen"] = "\uE73E",
         ["Meldingen"] = "\uEA8F", ["Achtergrond en opstarten"] = "\uE7E8", ["Synchronisatie"] = "\uE895", ["Cache"] = "\uE74C",
-        ["Foto's – weergave"] = "\uEB9F", ["Foto-hover (Foto's)"] = "\uE91B", ["Experimenteel"] = "\uE9D9",
+        ["Experimenteel"] = "\uE9D9",
         ["OAuth-instellingen"] = "\uE8D7", ["Over SleekMail"] = "\uE946", ["Mappen en sneltoetsen"] = "\uE8B7",
         ["Back-up van instellingen"] = "\uE74E", ["Herstellen en herstarten"] = "\uE777"
     };
@@ -605,7 +579,7 @@ public class SettingsWindow : Window
         page.Children.Add(Card("Acties en bevestigingen",
             Cols(
                 Toggle("Verwijderen bevestigen", s.ConfirmDelete, v => s.ConfirmDelete = v),
-                new Border()),
+                Toggle("Berichten groeperen op datum", s.GroupByDate, v => { s.GroupByDate = v; _main.ApplyGrouping(); })),
             SliderRow("Ongedaan maken verzenden (seconden)", 0, 30, s.UndoSendSeconds, v => Math.Round(v) + " s", v => s.UndoSendSeconds = (int)Math.Round(v))));
         return page;
     }
@@ -631,61 +605,13 @@ public class SettingsWindow : Window
             _cacheLabel.Text = CacheText();
             MessageBox.Show("Cache gewist. Mappen worden opnieuw gesynchroniseerd.", "SleekMail");
         });
-        var thumbLabel = new TextBlock { Opacity = 0.75, VerticalAlignment = VerticalAlignment.Center, Tag = "noloc", Text = ThumbCacheText() };
-        var clearThumbs = ActionBtn("Miniatuurcache wissen", false, () =>
-        {
-            ClearThumbCache();
-            thumbLabel.Text = ThumbCacheText();
-        });
         var row1 = new StackPanel { Orientation = Orientation.Horizontal };
         row1.Children.Add(clear); row1.Children.Add(_cacheLabel);
-        var row2 = new StackPanel { Orientation = Orientation.Horizontal };
-        row2.Children.Add(clearThumbs); row2.Children.Add(thumbLabel);
-        page.Children.Add(Card("Cache", row1, row2));
+        page.Children.Add(Card("Cache", row1));
         return page;
     }
 
-    private static string[] ThumbDirs()
-    {
-        try
-        {
-            return Directory.GetDirectories(App.DataDir).Where(d =>
-            {
-                var n = Path.GetFileName(d).ToLowerInvariant();
-                return n.StartsWith("thumbs") || n.StartsWith("photoindex") || n == "drivethumbs";
-            }).ToArray();
-        }
-        catch { return Array.Empty<string>(); }
-    }
 
-    private static string ThumbCacheText()
-    {
-        long total = 0;
-        foreach (var d in ThumbDirs())
-            try { total += new DirectoryInfo(d).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length); } catch { }
-        return "Miniaturen: " + (total / 1048576.0).ToString("0.0") + " MB";
-    }
-
-    private static void ClearThumbCache()
-    {
-        foreach (var d in ThumbDirs())
-            try { Directory.Delete(d, true); } catch { }
-    }
-
-    // --- Foto's en Drive
-    private UIElement BuildPhotosPage()
-    {
-        var s = Db.Settings;
-        var page = new StackPanel();
-        page.Children.Add(Card("Foto's – weergave",
-            Hint("Wijzigingen aan afstand en hoeken zijn zichtbaar zodra je het Foto's-venster opnieuw opent of van grootte verandert."),
-            Chips("Standaardweergave", new[] { ("Jaren", "Jaren"), ("Maanden", "Maanden"), ("Dagen", "Dagen"), ("Alles", "Alles") }, s.PhotoMode, v => s.PhotoMode = v),
-            SliderRow("Ruimte tussen foto's (px)", 4, 40, s.PhotoGap, v => Math.Round(v) + " px", v => s.PhotoGap = Math.Round(v)),
-            SliderRow("Hoekafronding (px)", 0, 28, s.PhotoRadius, v => Math.Round(v) + " px", v => s.PhotoRadius = Math.Round(v)),
-            SliderRow("Interval diavoorstelling (seconden)", 1, 15, s.SlideshowSeconds, v => v.ToString("0.0") + " s", v => s.SlideshowSeconds = Math.Round(v, 1))));
-        page.Children.Add(BuildHoverCard());
-        return page;
-    }
 
     // --- Experimenteel
     private UIElement BuildExperimentalPage()
@@ -762,7 +688,7 @@ public class SettingsWindow : Window
                     {
                         AzureClientId = Db.Settings.AzureClientId, AzureTenant = Db.Settings.AzureTenant,
                         GoogleClientId = Db.Settings.GoogleClientId, GoogleClientSecret = Db.Settings.GoogleClientSecret,
-                        GoogleDriveToken2 = Db.Settings.GoogleDriveToken2, Language = Db.Settings.Language
+                        Language = Db.Settings.Language
                     };
                     Db.Data.Settings = fresh;
                     RestartApp();

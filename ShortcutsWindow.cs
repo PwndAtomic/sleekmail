@@ -28,13 +28,8 @@ public class ShortcutsWindow : Window
         }),
         ("Weergave", new[]
         {
-            ("Ctrl Shift D", "Donker / licht"), ("Ctrl Shift G", "Glas uit / getint / helder"), ("Ctrl Shift P", "Foto's openen"), ("Ctrl B", "Zijbalk tonen / verbergen"), ("Ctrl +  /  Ctrl -", "In- / uitzoomen"),
+            ("Ctrl Shift D", "Donker / licht"), ("Ctrl Shift G", "Glas uit / getint / helder"), ("Ctrl B", "Zijbalk tonen / verbergen"), ("Ctrl +  /  Ctrl -", "In- / uitzoomen"),
             ("Ctrl 0", "Zoom herstellen"), ("Ctrl ,", "Instellingen"), ("F1", "Deze lijst")
-        }),
-        ("Foto's", new[]
-        {
-            ("Klik", "Foto openen"), ("Dubbelklik", "Selecteren"), ("Ctrl / Shift klik", "Meerdere selecteren"), ("← →", "Vorige / volgende foto"), ("F", "Favoriet"), ("Spatie", "Diavoorstelling / video"),
-            ("R", "Draaien"), ("I", "Info"), ("Ctrl A", "Alles selecteren"), ("Esc", "Sluiten")
         })
     };
 

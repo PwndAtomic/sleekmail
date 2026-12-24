@@ -84,21 +84,13 @@ public class AppSettings
     public Dictionary<string, bool> Exp { get; set; } = new();
     public string LastTab { get; set; } = "";
     public string Language { get; set; } = "nl";
-    public double HoverSpeed { get; set; } = 1.0;
-    public double HoverStrength { get; set; } = 1.0;
-    public double HoverOpacity { get; set; } = 1.0;
-    public string HoverColor { get; set; } = "#ECF3FF";
-    public double PhotoGap { get; set; } = 14;
-    public double PhotoRadius { get; set; } = 9;
-    public double SlideshowSeconds { get; set; } = 3;
+    public bool GroupByDate { get; set; } = true;
     public double ToastSeconds { get; set; } = 2.2;
     public double AnimSpeed { get; set; } = 1.0;
     public int TooltipDelay { get; set; } = 500;
     public double ScrollSpeed { get; set; } = 1.0;
     public double ScrollSmooth { get; set; } = 15;
     public bool AlwaysOnTop { get; set; }
-    public string CloudView { get; set; } = "Tegels";
-    public string GoogleDriveToken2 { get; set; } = "";
     public string ListDensity { get; set; } = "Normaal";
     public double UiFontSize { get; set; } = 13;
     public double ListFontSize { get; set; } = 13;
@@ -131,9 +123,6 @@ public class AppSettings
     public double WindowHeight { get; set; } = 640;
     public double SidebarWidth { get; set; } = 240;
     public double ListWidth { get; set; } = 330;
-    public string PhotoRoot { get; set; } = "";
-    public int PhotoTarget { get; set; } = 160;
-    public string PhotoMode { get; set; } = "Dagen";
 }
 
 public class AppData
@@ -143,7 +132,6 @@ public class AppData
     public List<MailRule> Rules { get; set; } = new();
     public List<ContactInfo> Contacts { get; set; } = new();
     public List<ScheduledMail> Scheduled { get; set; } = new();
-    public HashSet<string> PhotoFavs { get; set; } = new();
 }
 
 public static class Db
