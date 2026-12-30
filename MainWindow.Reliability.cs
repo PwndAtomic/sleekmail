@@ -56,14 +56,14 @@ public partial class MainWindow
         void Add(string label, Action action)
         {
             var b = new Button { Content = Loc.T(label), Style = (Style)FindResource("ToolBtn"), Margin = new Thickness(0,0,8,0) };
-            b.Click += (_, _) => { try { action(); } catch (Exception ex) { MessageBox.Show(win, ex.Message); } Refresh(); };
+            b.Click += (_, _) => { try { action(); } catch (Exception ex) { MessageBox.Show(win, ex.Message, "SleekMail"); } Refresh(); };
             actions.Children.Add(b);
         }
         Add("Vernieuwen", () => {});
         Add("Annuleren", () =>
         {
             var m = Selected(); if (m == null || _processingScheduled) return;
-            if (MessageBox.Show(win, "Dit geplande bericht uit de wachtrij verwijderen?", "SleekMail", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(win, "Dit geplande bericht uit de wachtrij verwijderen?", "SleekMail", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             Db.Scheduled.Remove(m);
             try { Db.SaveOrThrow(); } catch { Db.Scheduled.Add(m); throw; }
             ScheduledStore.Delete(m);
