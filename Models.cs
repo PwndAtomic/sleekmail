@@ -74,6 +74,10 @@ public class ScheduledMail
     public string References { get; set; } = "";
     public List<string> AttachmentPaths { get; set; } = new();
     public DateTime SendAtUtc { get; set; }
+    // A snapshot is independent of the original attachment files.
+    public bool HasSnapshot { get; set; }
+    public string Status { get; set; } = "Pending";
+    public string LastError { get; set; } = "";
 }
 
 public class AppSettings
@@ -85,6 +89,7 @@ public class AppSettings
     public string LastTab { get; set; } = "";
     public string Language { get; set; } = "nl";
     public bool GroupByDate { get; set; } = true;
+    public bool ShowAvatars { get; set; } = true;
     public string ColorProfile { get; set; } = "Standaard";
     public string BgSource { get; set; } = "bing";
     public string BgQuality { get; set; } = "4k";
@@ -107,7 +112,7 @@ public class AppSettings
     public double ScrollSmooth { get; set; } = 15;
     public bool AlwaysOnTop { get; set; }
     public string ListDensity { get; set; } = "Normaal";
-    public double UiFontSize { get; set; } = 13;
+    public double UiFontSize { get; set; } = 14;
     public double ListFontSize { get; set; } = 13;
     public double ReaderZoom { get; set; } = 1.0;
     public string HtmlMode { get; set; } = "Auto";
@@ -129,7 +134,7 @@ public class AppSettings
     public int SyncCount { get; set; } = 500;
     public int ShowCount { get; set; } = 300;
     public int PrefetchCount { get; set; } = 10;
-    public bool ConfirmDelete { get; set; }
+    public bool ConfirmDelete { get; set; } = true;
     public string AzureClientId { get; set; } = "";
     public string AzureTenant { get; set; } = "common";
     public string GoogleClientId { get; set; } = "";
@@ -198,16 +203,19 @@ public static class Db
 
     public static void Save()
     {
+        try { SaveOrThrow(); }
+        catch (Exception ex) { App.LogCrash("Db.Save", ex); }
+    }
+
+    // Operations which must survive a restart need a visible persistence failure.
+    public static void SaveOrThrow()
+    {
         lock (SaveLock)
         {
-            try
-            {
-                Directory.CreateDirectory(App.DataDir);
-                var tmp = FilePath + ".tmp";
-                File.WriteAllText(tmp, JsonSerializer.Serialize(Data, JsonOpts));
-                File.Move(tmp, FilePath, true);
-            }
-            catch (Exception ex) { App.LogCrash("Db.Save", ex); }
+            Directory.CreateDirectory(App.DataDir);
+            var tmp = FilePath + ".tmp";
+            File.WriteAllText(tmp, JsonSerializer.Serialize(Data, JsonOpts));
+            File.Move(tmp, FilePath, true);
         }
     }
 
@@ -246,3 +254,4 @@ public static class Db
         catch { return ""; }
     }
 }
+

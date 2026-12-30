@@ -309,12 +309,6 @@ public partial class MainWindow
         {
             if (Experimental.On("mail.headerSlide") && HeaderCard.Visibility == Visibility.Visible) UI.FadeSlide(HeaderCard, 8, 220);
         };
-        void Toast(Button b, string text, string glyph) => b.Click += (_, _) => { if (Experimental.On("mail.actionToasts")) ShowToast(text, glyph); };
-        Toast(BtnArchive, "Gearchiveerd", "\uE7B8");
-        Toast(BtnDelete, "Verwijderd", "\uE74D");
-        Toast(BtnFlag, "Vlag gewijzigd", "\uE7C1");
-        Toast(BtnRead, "Gelezen/ongelezen gewijzigd", "\uE715");
-
         // type anywhere in the main window to start searching
         PreviewTextInput += (_, ev) =>
         {
@@ -352,30 +346,57 @@ public partial class MainWindow
 
     private void ToggleSidebar()
     {
-        double from = ColSide.ActualWidth;
-        double to;
-        if (!_sideHidden) { _sideSaved = from > 0 ? from : _sideSaved; to = 0; _sideHidden = true; }
-        else { to = Math.Max(180, _sideSaved); _sideHidden = false; }
-        ColSide.MinWidth = 0;
-        if (Db.Settings.ReduceMotion || !Experimental.On("app.sidebarAnim"))
+        if (ActualWidth < 750)
         {
-            ColSide.Width = new GridLength(to);
-            if (to > 0) ColSide.MinWidth = 180;
+            // A narrow window cannot fit all three panes. Keep folder navigation
+            // available via a menu instead of forcing the reader off-screen.
+            var menu = new ContextMenu { PlacementTarget = BtnSidebar };
+            void AddNodes(ItemCollection nodes, ItemsControl target)
+            {
+                foreach (var node in nodes.OfType<TreeViewItem>())
+                {
+                    if (node.Tag is not FolderNodeTag tag) { AddNodes(node.Items, target); continue; }
+                    var label = tag.IsAccount ? Db.Accounts.FirstOrDefault(a => a.Id == tag.AccountId)?.Email ?? tag.AccountId
+                        : tag.IsSmart ? TabTitleFor(tag) : FolderDisplayName(tag.FolderName, tag.FolderName);
+                    var item = new MenuItem { Header = Loc.T(label) };
+                    if (!tag.IsAccount && !tag.IsNoSelect)
+                        item.Click += (_, e) => { if (e.Source == item) node.IsSelected = true; };
+                    AddNodes(node.Items, item);
+                    target.Items.Add(item);
+                }
+            }
+            AddNodes(FolderTree.Items, menu);
+            menu.IsOpen = true;
             return;
         }
-        var anim = new GridLengthAnimation
-        {
-            From = new GridLength(from), To = new GridLength(to),
-            Duration = TimeSpan.FromMilliseconds(240),
-            Easing = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut },
-            FillBehavior = System.Windows.Media.Animation.FillBehavior.Stop
-        };
-        anim.Completed += (_, _) =>
-        {
-            ColSide.Width = new GridLength(to);
-            if (to > 0) ColSide.MinWidth = 180;
-        };
-        ColSide.BeginAnimation(ColumnDefinition.WidthProperty, anim);
+        _sideHidden = ColSide.Width.Value > 0;
+        _manualSidebar = true;
+        FitColumns();
+    }
+
+    private bool _manualSidebar;
+    private double _listSaved = 330;
+
+    private void BtnSidebar_Click(object sender, RoutedEventArgs e) => ToggleSidebar();
+
+    private void FitColumns()
+    {
+        if (_contentGrid == null || ActualWidth <= 0) return;
+        double available = Math.Max(0, ActualWidth - 40);
+        bool hide = available < 710 || (_manualSidebar ? _sideHidden : available < 900);
+        double side = hide ? 0 : Math.Clamp(_sideSaved, 180, Math.Max(180, available - 510));
+        double list = Math.Clamp(_listSaved, 220, Math.Max(220, available - side - 300));
+        ColSide.MinWidth = 0;
+        ColSide.Width = new GridLength(side);
+        ColList.Width = new GridLength(list);
+        _contentGrid.ColumnDefinitions[1].Width = new GridLength(side == 0 ? 0 : 5);
+    }
+
+    private void ResizeColumn(bool sidebar, double change)
+    {
+        if (sidebar) _sideSaved = Math.Clamp(ColSide.ActualWidth + change, 180, 420);
+        else _listSaved = Math.Clamp(ColList.ActualWidth + change, 220, 560);
+        FitColumns();
     }
 
     private void AdjustZoom(double delta, bool reset = false)
@@ -495,3 +516,4 @@ public class GridLengthAnimation : System.Windows.Media.Animation.AnimationTimel
         return new GridLength(Math.Max(0, From.Value + (To.Value - From.Value) * t), GridUnitType.Pixel);
     }
 }
+

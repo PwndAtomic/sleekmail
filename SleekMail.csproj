@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <Version>5.4.2</Version>
+    <Version>5.5.0</Version>
     <TargetFramework>net8.0-windows10.0.17763.0</TargetFramework>
     <LangVersion>12.0</LangVersion>
     <Nullable>enable</Nullable>
@@ -30,6 +30,8 @@
   <ItemGroup>
     <!-- The Setup folder is a separate project (see build-setup.bat) and must not be compiled into SleekMail. -->
     <Compile Remove="Setup\**" />
+    <Compile Remove="Tests\**" />
+    <None Remove="Tests\**" />
     <EmbeddedResource Remove="Setup\**" />
     <None Remove="Setup\**" />
     <Page Remove="Setup\**" />
@@ -41,7 +43,7 @@
     <Using Remove="System.Drawing" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="MailKit" Version="4.8.0" />
+    <PackageReference Include="MailKit" Version="4.16.0" />
     <PackageReference Include="Microsoft.Identity.Client" Version="4.66.2" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.11" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
@@ -53,3 +55,4 @@
     <Resource Include="Assets\icon.ico" />
   </ItemGroup>
 </Project>
+

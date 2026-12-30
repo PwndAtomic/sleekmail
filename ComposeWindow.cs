@@ -102,7 +102,11 @@ public class ComposeWindow : Window
                 _ = SendOrScheduleAsync();
             }
         };
-        Closing += (_, _) => _undoCts?.Cancel();
+        Closing += (_, e) =>
+        {
+            if (_sending && _undoBar.Visibility != Visibility.Visible) { e.Cancel = true; return; }
+            _undoCts?.Cancel();
+        };
 
         Content = BuildLayout();
         UpdateSignaturePanel();
@@ -491,8 +495,8 @@ public class ComposeWindow : Window
 
     private static void AddAddresses(InternetAddressList list, string text)
     {
-        foreach (var token in text.Split(',', ';').Select(x => x.Trim()).Where(x => x.Length > 0))
-            if (MailboxAddress.TryParse(token, out var mb)) list.Add(mb);
+        foreach (var address in MailInput.ParseRecipients(text))
+            list.Add(address);
     }
 
     private static MimeMessage BuildMime(AccountInfo acc, string to, string cc, string bcc, string subject, string plain, string html,
@@ -507,7 +511,7 @@ public class ComposeWindow : Window
         if (!string.IsNullOrEmpty(inReplyTo)) msg.InReplyTo = inReplyTo;
         foreach (var r in references.Split(' ', StringSplitOptions.RemoveEmptyEntries)) msg.References.Add(r);
         var bb = new BodyBuilder { TextBody = plain, HtmlBody = html };
-        foreach (var a in attachments.Where(File.Exists)) bb.Attachments.Add(a);
+        foreach (var a in MailInput.RequireAttachments(attachments)) bb.Attachments.Add(a);
         msg.Body = bb.ToMessageBody();
         return msg;
     }
@@ -527,7 +531,8 @@ public class ComposeWindow : Window
         if (acc == null) return;
         try
         {
-            await _mail.AppendAsync(acc, SpecialFolder.Drafts, "Drafts", BuildCurrent(acc), MessageFlags.Draft | MessageFlags.Seen);
+            if (!await _mail.AppendAsync(acc, SpecialFolder.Drafts, "Drafts", BuildCurrent(acc), MessageFlags.Draft | MessageFlags.Seen))
+                throw new InvalidOperationException("Geen conceptenmap gevonden.");
             MessageBox.Show("Opgeslagen in Concepten.", "SleekMail");
         }
         catch (Exception ex) { MessageBox.Show(ex.Message, "Concept bewaren", MessageBoxButton.OK, MessageBoxImage.Warning); }
@@ -561,32 +566,43 @@ public class ComposeWindow : Window
         var acc = SelectedAccount;
         if (acc == null) { MessageBox.Show("Voeg eerst een account toe.", "SleekMail"); return; }
 
-        var test = new MimeMessage();
-        AddAddresses(test.To, _toBox.Text);
-        AddAddresses(test.To, _ccBox.Text);
-        AddAddresses(test.To, _bccBox.Text);
-        if (test.To.Count == 0) { MessageBox.Show("Vul minstens \u00E9\u00E9n geldige ontvanger in.", "SleekMail"); return; }
+        MimeMessage message;
+        try
+        {
+            message = BuildCurrent(acc);
+            if (message.To.Count + message.Cc.Count + message.Bcc.Count == 0)
+                throw new InvalidOperationException("Vul minstens één geldige ontvanger in.");
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(ex.Message, "Controleer je bericht", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
 
         if (_scheduleBox.SelectedIndex > 0)
         {
             var when = ResolveScheduleTime();
             if (when == null) return;
-            var (plain, html) = ExtractBody(acc);
-            Db.Scheduled.Add(new ScheduledMail
+            var item = new ScheduledMail
             {
                 AccountId = acc.Id,
-                To = _toBox.Text,
-                Cc = _ccBox.Text,
-                Bcc = _bccBox.Text,
-                Subject = _subjectBox.Text,
-                PlainBody = plain,
-                HtmlBody = html,
-                InReplyTo = _inReplyTo,
-                References = _references,
-                AttachmentPaths = _attachments.ToList(),
-                SendAtUtc = when.Value.ToUniversalTime()
-            });
-            Db.Save();
+                Subject = message.Subject ?? "",
+                SendAtUtc = when.Value.ToUniversalTime(),
+                HasSnapshot = true
+            };
+            try
+            {
+                ScheduledStore.Save(item, message);
+                Db.Scheduled.Add(item);
+                Db.SaveOrThrow();
+            }
+            catch (Exception ex)
+            {
+                Db.Scheduled.Remove(item);
+                ScheduledStore.Delete(item);
+                MessageBox.Show(ex.Message, "Plannen mislukt", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
             MessageBox.Show("Bericht ingepland voor " + when.Value.ToString("dd/MM/yyyy HH:mm") + ". Laat SleekMail actief in het systeemvak.", "SleekMail");
             Close();
             return;
@@ -596,7 +612,6 @@ public class ComposeWindow : Window
         _btnSend.IsEnabled = false;
         try
         {
-            var message = BuildCurrent(acc);
             int delay = Db.Settings.UndoSendSeconds;
             if (delay > 0)
             {
@@ -613,15 +628,15 @@ public class ComposeWindow : Window
                 catch (TaskCanceledException)
                 {
                     _undoBar.Visibility = Visibility.Collapsed;
-                    try { await _mail.AppendAsync(acc, SpecialFolder.Drafts, "Drafts", message, MessageFlags.Draft | MessageFlags.Seen); }
-                    catch (Exception ex) { App.LogCrash("UndoDraft", ex); }
-                    MessageBox.Show("Verzenden ongedaan gemaakt. Het bericht staat in Concepten.", "SleekMail");
+                    // Keep the compose window and editable contents intact.
+                    MessageBox.Show("Verzenden ongedaan gemaakt. Je kunt het bericht verder bewerken.", "SleekMail");
                     return;
                 }
                 _undoBar.Visibility = Visibility.Collapsed;
             }
 
             await _mail.SendAsync(acc, message);
+            _sending = false;
             Close();
         }
         catch (Exception ex)
@@ -632,7 +647,10 @@ public class ComposeWindow : Window
         finally
         {
             _sending = false;
+            _undoCts?.Dispose();
+            _undoCts = null;
             _btnSend.IsEnabled = true;
         }
     }
 }
+

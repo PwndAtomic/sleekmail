@@ -387,10 +387,11 @@ public class MailService : IDisposable
             }
 
             var latest = remoteUids.Where(u => localSet.Contains(u.Id)).ToList();
-            if (latest.Count > 200) latest = latest.Skip(latest.Count - 200).ToList();
-            if (latest.Count > 0)
+            // Refresh flags of all cached messages, in bounded IMAP batches.
+            for (int i = 0; i < latest.Count; i += 500)
             {
-                var flagSums = await folder.FetchAsync(latest, MessageSummaryItems.UniqueId | MessageSummaryItems.Flags, ct);
+                ct.ThrowIfCancellationRequested();
+                var flagSums = await folder.FetchAsync(latest.Skip(i).Take(500).ToList(), MessageSummaryItems.UniqueId | MessageSummaryItems.Flags, ct);
                 foreach (var fs in flagSums)
                 {
                     if (Cache.UpdateFlags(acc.Id, folder.FullName, fs.UniqueId.Id,
@@ -422,6 +423,14 @@ public class MailService : IDisposable
         await s.BodyLock.WaitAsync(ct);
         try
         {
+            // Another prefetch may have filled the cache while we waited.
+            var latest = Cache.GetBody(acc.Id, folderName, uid);
+            if (latest != null)
+            {
+                try { using var ms = new MemoryStream(latest); return await MimeMessage.LoadAsync(ms, ct); }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex) { App.LogCrash("CachedMessage", ex); }
+            }
             for (int attempt = 0; attempt < 2; attempt++)
             {
                 try
@@ -487,7 +496,8 @@ public class MailService : IDisposable
             }
             else if (isDelete) dest = await FindSpecialAsync(c, SpecialFolder.Trash, "Trash", "Deleted Messages", "Deleted Items");
 
-            if (isArchive && dest == null) return false;
+            if (isArchive && (dest == null || dest.FullName.Equals(folder.FullName, StringComparison.OrdinalIgnoreCase))) return false;
+            if (!isDelete && dest != null && dest.FullName.Equals(folder.FullName, StringComparison.OrdinalIgnoreCase)) return false;
 
             if (dest != null && !dest.FullName.Equals(folder.FullName, StringComparison.OrdinalIgnoreCase))
             {
@@ -495,15 +505,19 @@ public class MailService : IDisposable
             }
             else if (isDelete)
             {
-                await folder.AddFlagsAsync(new UniqueId(uid), MessageFlags.Deleted, true);
-                await folder.ExpungeAsync();
+                // Never expunge unrelated messages on a server without UIDPLUS.
+                if (!c.Capabilities.HasFlag(ImapCapabilities.UidPlus))
+                    throw new InvalidOperationException("Definitief verwijderen is niet veilig mogelijk op deze server. Kies een prullenbakmap.");
+                var uids = new[] { new UniqueId(uid) };
+                await folder.AddFlagsAsync(uids, MessageFlags.Deleted, true);
+                await folder.ExpungeAsync(uids);
             }
             Cache.DeleteUids(acc.Id, folderName, new[] { uid });
             InvalidateSyncState(acc, folderName);
             return true;
         });
 
-    public Task AppendAsync(AccountInfo acc, SpecialFolder special, string fallbackName, MimeMessage message, MessageFlags flags) =>
+    public Task<bool> AppendAsync(AccountInfo acc, SpecialFolder special, string fallbackName, MimeMessage message, MessageFlags flags) =>
         WithMain(acc, async c =>
         {
             var f = await FindSpecialAsync(c, special, fallbackName);
@@ -543,7 +557,10 @@ public class MailService : IDisposable
             {
                 await AuthenticateSmtpAsync(smtp, acc);
                 await smtp.SendAsync(message);
-                await smtp.DisconnectAsync(true);
+                // SMTP accepted the message. Failure to close the connection must
+                // not turn a successful delivery into a retryable send error.
+                try { await smtp.DisconnectAsync(true); }
+                catch (Exception ex) { App.LogCrash("SmtpDisconnect", ex); }
             }
             catch (Exception ex)
             {
@@ -666,3 +683,4 @@ public class MailService : IDisposable
         _sessions.Clear();
     }
 }
+

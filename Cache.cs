@@ -321,15 +321,16 @@ VALUES ($a,$f,$u,$s,$se,$sub,$d,$p,$un,$fl,$att)";
         return list;
     }
 
-    public static List<CachedMessage> Search(string text, int limit)
+    public static List<CachedMessage> Search(string text, int limit, string? accountId = null)
     {
         var list = new List<CachedMessage>();
         lock (ReadGate)
         {
             using var con = Open();
             using var cmd = con.CreateCommand();
-            cmd.CommandText = "SELECT " + Cols + " FROM messages WHERE sender LIKE $q OR sender_email LIKE $q OR subject LIKE $q OR preview LIKE $q ORDER BY date_ticks DESC LIMIT $lim";
-            cmd.Parameters.AddWithValue("$q", "%" + text + "%");
+            cmd.CommandText = "SELECT " + Cols + " FROM messages WHERE ($a IS NULL OR account_id=$a) AND (instr(lower(sender),lower($q))>0 OR instr(lower(sender_email),lower($q))>0 OR instr(lower(subject),lower($q))>0 OR instr(lower(preview),lower($q))>0) ORDER BY date_ticks DESC LIMIT $lim";
+            cmd.Parameters.AddWithValue("$q", text);
+            cmd.Parameters.AddWithValue("$a", (object?)accountId ?? DBNull.Value);
             cmd.Parameters.AddWithValue("$lim", limit);
             using var r = cmd.ExecuteReader();
             while (r.Read()) list.Add(ReadMsg(r));
@@ -466,3 +467,4 @@ VALUES ($a,$f,$u,$s,$se,$sub,$d,$p,$un,$fl,$att)";
         HasAttachment = r.GetInt32(10) == 1
     };
 }
+

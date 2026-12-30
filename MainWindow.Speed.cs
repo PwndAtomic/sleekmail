@@ -14,19 +14,21 @@ public partial class MainWindow
 
     private void PutMime(string id, MimeMessage m)
     {
-        if (!_mimeCache.TryAdd(id, m)) return;
+        // Attachments can dominate process memory. Keep those MIME messages on disk.
+        if (m.Attachments.Any() || !_mimeCache.TryAdd(id, m)) return;
         _mimeOrder.Enqueue(id);
-        while (_mimeCache.Count > 100 && _mimeOrder.TryDequeue(out var old)) _mimeCache.TryRemove(old, out _);
+        while (_mimeCache.Count > 30 && _mimeOrder.TryDequeue(out var old)) _mimeCache.TryRemove(old, out _);
     }
 
     private void PutHtml(string key, (string Html, bool HasRemote) v)
     {
-        if (!_htmlCache.TryAdd(key, v)) return;
+        // Avoid retaining huge HTML messages with embedded images in memory.
+        if (v.Html.Length > 1_000_000 || !_htmlCache.TryAdd(key, v)) return;
         _htmlOrder.Enqueue(key);
-        while (_htmlCache.Count > 200 && _htmlOrder.TryDequeue(out var old)) _htmlCache.TryRemove(old, out _);
+        while (_htmlCache.Count > 60 && _htmlOrder.TryDequeue(out var old)) _htmlCache.TryRemove(old, out _);
     }
 
-    private static string HtmlKey(string id, bool allowRemote) => id + "|" + (allowRemote ? "1" : "0") + (App.IsDark ? "d" : "l");
+    private static string HtmlKey(string id, bool allowRemote) => id + "|" + (allowRemote ? "1" : "0") + (App.IsDark ? "d" : "l") + "|" + Db.Settings.HtmlMode + "|" + App.AccentHex;
 
     private async Task<MimeMessage?> GetMimeFastAsync(AccountInfo acc, CachedMessage msg)
     {
@@ -58,11 +60,13 @@ public partial class MainWindow
     {
         try
         {
+            int budget = Math.Clamp(Db.Settings.PrefetchCount, 0, 30);
+            if (budget == 0) return;
             bool allow = Db.Settings.RemoteImages == "Altijd";
             await Task.Run(() =>
             {
                 var rows = Cache.GetSmart("SMART_UNREAD", null, 25).Concat(Cache.GetSmart("SMART_INBOX", null, 70))
-                    .GroupBy(m => m.MsgId()).Select(g => g.First()).ToList();
+                    .GroupBy(m => m.MsgId()).Select(g => g.First()).Take(budget).ToList();
                 foreach (var m in rows)
                 {
                     var id = m.MsgId();
@@ -86,7 +90,8 @@ public partial class MainWindow
     /// <summary>After the first sync: download + render the newest inbox messages of every account in the background.</summary>
     private async Task PrefetchInboxesAsync()
     {
-        int n = Math.Max(Db.Settings.PrefetchCount, 40);
+        int n = Math.Clamp(Db.Settings.PrefetchCount, 0, 100);
+        if (n == 0 || !IsVisible || WindowState == System.Windows.WindowState.Minimized) return;
         var jobs = Db.Accounts.ToList().Select(acc => Task.Run(async () =>
         {
             int misses = 0;
@@ -103,3 +108,4 @@ public partial class MainWindow
         await Task.WhenAll(jobs);
     }
 }
+

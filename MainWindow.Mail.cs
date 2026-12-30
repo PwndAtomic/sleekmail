@@ -9,7 +9,7 @@ public partial class MainWindow
     {
         BtnCopyAddr.Content = UI.Glyph("\uE8C8", 14);
         BtnCopyAddr.ToolTip = "Afzenderadres kopiëren";
-        if (_contentGrid != null) _contentGrid.Margin = new Thickness(12, 12, 0, 0);
+        if (_contentGrid != null) _contentGrid.Margin = new Thickness(8, 4, 8, 8);
     }
 
     /// <summary>Groups the message list by date (Vandaag, Gisteren, Deze week, ...), switchable in Instellingen.</summary>
@@ -76,3 +76,4 @@ public partial class MainWindow
         catch { }
     }
 }
+
