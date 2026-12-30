@@ -3,96 +3,58 @@ name: Bouwen
 on:
   push:
     paths:
-      - 'tools/patch_*.py'
+      - '**.cs'
+      - '**.xaml'
+      - '**.csproj'
+      - 'app.manifest'
+      - 'Assets/**'
       - '.github/workflows/build.yml'
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Git instellen
-        shell: bash
-        run: git config --global core.autocrlf false
-
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-
-      - name: Patches toepassen
-        id: patch
-        continue-on-error: true
-        shell: bash
-        run: |
-          echo "start" > patch-log.txt
-          for p in tools/patch_*.py; do
-            if [ -f "$p" ]; then
-              echo "== $p" | tee -a patch-log.txt
-              python "$p" . 2>&1 | tee -a patch-log.txt
-            fi
-          done
-
-      - name: Bouwen
-        id: build
-        if: steps.patch.outcome == 'success'
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          dotnet publish SleekMail.csproj -c Release *> build-log.txt
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-
-      - name: Fouten verzamelen
-        if: always()
-        shell: pwsh
-        run: |
-          if (Test-Path build-log.txt) {
-            Select-String -Path build-log.txt -Pattern ': error ' | ForEach-Object { $_.Line.Trim() } | Sort-Object -Unique | Out-File -Encoding utf8 build-errors.txt
-            Get-Content build-log.txt -Tail 25 | Out-File -Encoding utf8 build-tail.txt
-          }
-
+      - name: Smoke tests
+        run: dotnet run --project Tests/SleekMail.Smoke.csproj -c Release
+      - name: Publiceren
+        run: dotnet publish SleekMail.csproj -c Release
       - name: Programma bewaren
-        if: steps.build.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: SleekMail-exe
           path: publish/SleekMail.exe
+          if-no-files-found: error
 
-      - name: Logs publiceren
-        if: always()
-        shell: bash
+  # Publish only the explicitly requested 5.5.0 release from its release branch,
+  # after the Windows build and smoke checks have passed.
+  release-5-5:
+    if: github.ref == 'refs/heads/sleekmail-5.5-audit-improvements' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SleekMail-exe
+          path: release
+      - name: Publiceer SleekMail v5.5.0
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          mkdir -p "$RUNNER_TEMP/logrepo"
-          cd "$RUNNER_TEMP/logrepo"
-          git init -q -b build-logs
-          for f in patch-log.txt build-log.txt build-errors.txt build-tail.txt; do
-            if [ -f "$GITHUB_WORKSPACE/$f" ]; then cp "$GITHUB_WORKSPACE/$f" .; fi
-          done
-          echo "patch=${{ steps.patch.outcome }} build=${{ steps.build.outcome }} run=${{ github.run_id }}" > status.txt
-          git config user.name github-actions
-          git config user.email github-actions@users.noreply.github.com
-          git add -A
-          git commit -q -m "build logs"
-          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-          git push -f origin build-logs
-
-      - name: Resultaat committen
-        if: steps.build.outcome == 'success' && hashFiles('tools/patch_*.py') != ''
-        shell: bash
-        run: |
-          msg="Patch toegepast"
-          if [ -f tools/commit-message.txt ]; then msg="$(cat tools/commit-message.txt)"; fi
-          rm -rf tools patch-log.txt build-log.txt build-errors.txt build-tail.txt publish
-          git config user.name github-actions
-          git config user.email github-actions@users.noreply.github.com
-          git add -A
-          git commit -m "$msg"
-          git push
+          if (-not (Test-Path release/SleekMail.exe -PathType Leaf)) { throw "Windows EXE ontbreekt" }
+          gh release view v5.5.0 --repo $env:GH_REPO *> $null
+          if ($LASTEXITCODE -eq 0) { throw "Release v5.5.0 bestaat al; bestaande releases worden niet overschreven." }
+          gh release create v5.5.0 release/SleekMail.exe --repo $env:GH_REPO --target "${{ github.sha }}" --title "SleekMail 5.5.0" --notes "UI, toegankelijkheid, verzendbetrouwbaarheid, privacy en prestaties verbeterd. Windows x64; WebView2 Runtime vereist."
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

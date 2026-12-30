@@ -168,6 +168,16 @@ public partial class App : Application
         }
 
         Glass = s.GlassStyle != "Uit" && !s.HighContrast;
+        if (!Glass)
+        {
+            Put("Bg", dark ? "#141619" : "#F5F6F8");
+            Put("Side", dark ? "#191C20" : "#F5F6F8");
+            Put("Panel", dark ? "#1C1F23" : "#FFFFFF");
+            Put("Overlay", dark ? "#1C1F23" : "#FFFFFF");
+            Put("Fg", dark ? "#E9EBEF" : "#20262E");
+            Put("Muted", dark ? "#B3BAC4" : "#566170");
+            Put("Line", dark ? "#30353C" : "#E4E7EC");
+        }
         if (Glass)
         {
             bool clear = s.GlassStyle == "Helder";
@@ -232,3 +242,4 @@ public partial class App : Application
         base.OnExit(e);
     }
 }
+

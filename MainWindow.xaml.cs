@@ -56,6 +56,8 @@ public partial class MainWindow : Window
     private bool _forceExit;
     private bool _suppressSelect;
     private bool _refreshing;
+    private bool _processingScheduled;
+    private readonly DispatcherTimer _searchTimer = new() { Interval = TimeSpan.FromMilliseconds(180) };
     private bool _promptedAddAccount;
     private DateTime _lastStatusRun = DateTime.MinValue;
     private System.Windows.Forms.NotifyIcon? _trayIcon;
@@ -101,6 +103,11 @@ public partial class MainWindow : Window
         ApplyGrouping();
         InitBrowserTabs();
         InitSectionButtons();
+        UpdateReaderActions();
+        _sideSaved = Math.Clamp(Db.Settings.SidebarWidth, 180, 420);
+        _listSaved = Math.Clamp(Db.Settings.ListWidth, 220, 560);
+        SizeChanged += (_, _) => FitColumns();
+        Loaded += (_, _) => FitColumns();
         TaskbarItemInfo = new TaskbarItemInfo();
         Notifier.Init(() => Dispatcher.BeginInvoke(new Action(RestoreWindow)));
         Application.Current.SessionEnding += (_, _) => _forceExit = true;
@@ -147,6 +154,7 @@ public partial class MainWindow : Window
         _pollTimer.Tick += async (_, _) => await BackgroundRefreshAsync();
         _pollTimer.Start();
 
+        _searchTimer.Tick += (_, _) => { _searchTimer.Stop(); ApplySearchAndDiff(); };
         _scheduleTimer.Interval = TimeSpan.FromSeconds(20);
         _scheduleTimer.Tick += async (_, _) => await ProcessScheduledMailsAsync();
         _scheduleTimer.Start();
@@ -159,8 +167,8 @@ public partial class MainWindow : Window
             Db.Settings.WindowWidth = Width;
             Db.Settings.WindowHeight = Height;
         }
-        Db.Settings.SidebarWidth = ColSide.Width.Value;
-        Db.Settings.ListWidth = ColList.Width.Value;
+        Db.Settings.SidebarWidth = _sideSaved;
+        Db.Settings.ListWidth = _listSaved;
         Db.Save();
 
         if (!_forceExit && Db.Settings.RunInBackground)
@@ -171,6 +179,7 @@ public partial class MainWindow : Window
         }
         _pollTimer.Stop();
         _scheduleTimer.Stop();
+        _searchTimer.Stop();
         if (_trayIcon != null) { _trayIcon.Visible = false; _trayIcon.Dispose(); }
         _widget?.ForceClose();
         _mail.Dispose();
@@ -265,6 +274,7 @@ public partial class MainWindow : Window
             _ => new Thickness(12, 10, 12, 10)
         };
         Application.Current.Resources["RowPad"] = pad;
+        Application.Current.Resources["AvatarVisibility"] = s.ShowAvatars ? Visibility.Visible : Visibility.Collapsed;
         if (_webViewReady) ReaderView.ZoomFactor = s.ReaderZoom;
         if (_tabReaderReady && _tabReader != null) _tabReader.ZoomFactor = s.ReaderZoom;
         _pollTimer.Interval = TimeSpan.FromSeconds(Math.Max(10, s.PollIntervalSeconds));
@@ -280,6 +290,8 @@ public partial class MainWindow : Window
             await ReaderView.EnsureCoreWebView2Async();
             var core = ReaderView.CoreWebView2;
             core.Settings.IsScriptEnabled = false;
+            core.Settings.AreHostObjectsAllowed = false;
+            core.Settings.IsWebMessageEnabled = false;
             core.Settings.AreDefaultContextMenusEnabled = true;
             core.Settings.AreDevToolsEnabled = false;
             core.SetVirtualHostNameToFolderMapping("mail.local", _viewDir, CoreWebView2HostResourceAccessKind.Allow);
@@ -291,12 +303,12 @@ public partial class MainWindow : Window
                 if (uri.StartsWith("https://mail.local/", StringComparison.OrdinalIgnoreCase)) return;
                 if (uri.StartsWith("about:", StringComparison.OrdinalIgnoreCase) || uri.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) return;
                 args.Cancel = true;
-                OpenExternal(uri);
+                if (args.IsUserInitiated) OpenExternal(uri);
             };
             core.NewWindowRequested += (_, args) =>
             {
                 args.Handled = true;
-                OpenExternal(args.Uri);
+                if (args.IsUserInitiated) OpenExternal(args.Uri);
             };
             _webViewReady = true;
             ShowEmpty(true);
@@ -672,6 +684,7 @@ public partial class MainWindow : Window
         if (e.NewValue is not TreeViewItem item || item.Tag is not FolderNodeTag tag || tag.IsAccount || tag.IsNoSelect) return;
 
         var newKey = TagKey(tag);
+        if (_msgTab != null) return;
         if (_currentFolder != null && newKey == _currentKey) return;
         _currentKey = newKey;
         _currentFolder = tag;
@@ -708,7 +721,8 @@ public partial class MainWindow : Window
 
     private void PrefetchFolder(AccountInfo acc, string folder, CancellationToken ct)
     {
-        var targets = _messages.Where(m => m.AccountId == acc.Id && m.Folder == folder).Take(Math.Max(Db.Settings.PrefetchCount, 40)).Select(m => m.Uid).ToList();
+        if (!IsVisible || WindowState == WindowState.Minimized) return;
+        var targets = _messages.Where(m => m.AccountId == acc.Id && m.Folder == folder).Take(Math.Clamp(Db.Settings.PrefetchCount, 0, 100)).Select(m => m.Uid).ToList();
         if (targets.Count == 0) return;
         _ = Task.Run(async () =>
         {
@@ -727,7 +741,7 @@ public partial class MainWindow : Window
             ? Cache.GetSmart(_currentFolder.FolderName, _accountTabFilter, Db.Settings.ShowCount)
             : Cache.GetMessages(_currentFolder.AccountId, _currentFolder.FolderName, Db.Settings.ShowCount);
         ApplySearchAndDiff();
-        if (MsgList.SelectedItem == null && !_showingEmpty) ShowEmpty();
+        if (_msgTab == null && MsgList.SelectedItem == null && !_showingEmpty) ShowEmpty();
     }
 
     private static bool SameRow(CachedMessage a, CachedMessage b) =>
@@ -738,7 +752,7 @@ public partial class MainWindow : Window
         var q = SearchBox.Text.Trim();
         IEnumerable<CachedMessage> source = _allFolderMessages;
         if (_quickFilter == "Overal" && q.Length >= 2)
-            source = Cache.Search(q, 300);
+            source = Cache.Search(q, 300, _accountTabFilter);
         else if (!string.IsNullOrEmpty(q))
             source = source.Where(m =>
                 m.Sender.Contains(q, StringComparison.OrdinalIgnoreCase) ||
@@ -788,24 +802,33 @@ public partial class MainWindow : Window
                 if (again != null)
                 {
                     if (!ReferenceEquals(MsgList.SelectedItem, again)) MsgList.SelectedItem = again;
-                    _selectedMsg = again;
+                    if (_msgTab == null) _selectedMsg = again;
                 }
             }
         }
         finally { _suppressSelect = false; }
         UpdateListInfo(target);
+        if (_msgTab == null && MsgList.SelectedItem == null && !_showingEmpty) ShowEmpty();
     }
 
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => ApplySearchAndDiff();
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        _searchTimer.Stop();
+        _searchTimer.Start();
+    }
 
     // ---------------- Reading ----------------
 
     private async void MsgList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_suppressSelect) return;
-        if (MsgList.SelectedItem is not CachedMessage msg) return;
+        if (_suppressSelect || HeaderCard == null) return;
+        if (_msgTab != null) return;
+        if (MsgList.SelectedItem is not CachedMessage msg) { ShowEmpty(); return; }
         _selectedMsg = msg;
+        _selectedMime = null;
+        UpdateReaderActions();
         int seq = ++_renderSeq;
+        ShowReaderStatus(ReaderView, "Bericht laden…");
 
         _showingEmpty = false;
         TxtAvatar.Text = msg.Initial;
@@ -825,8 +848,10 @@ public partial class MainWindow : Window
         try
         {
             var mime = await GetMimeFastAsync(acc, msg);
-            if (seq != _renderSeq || mime == null) return;
+            if (seq != _renderSeq || _msgTab != null) return;
+            if (mime == null) { ShowReaderStatus(ReaderView, "Bericht kon niet worden geladen. Selecteer het opnieuw of vernieuw de map."); return; }
             _selectedMime = mime;
+            UpdateReaderActions();
             ShowRecipients(mime, msg);
 
             if (msg.Unread)
@@ -855,7 +880,11 @@ public partial class MainWindow : Window
             await RenderMimeAsync(mime, seq, Db.Settings.RemoteImages == "Altijd");
             PrefetchNeighbors(acc, msg);
         }
-        catch (Exception ex) { await HandleSyncExceptionAsync(ex); }
+        catch (Exception ex)
+        {
+            if (seq == _renderSeq && _msgTab == null) ShowReaderStatus(ReaderView, "Bericht kon niet worden geladen.");
+            await HandleSyncExceptionAsync(ex);
+        }
     }
 
     private static string SizeText(MimePart p)
@@ -873,7 +902,7 @@ public partial class MainWindow : Window
     {
         if (!_webViewReady) return;
         var result = await GetHtmlFastAsync(mime, _selectedMsg?.MsgId() ?? "", allowRemote);
-        if (seq != _renderSeq) return;
+        if (seq != _renderSeq || _msgTab != null) return;
 
         BtnLoadRemote.Visibility = result.HasRemote && !allowRemote && Db.Settings.RemoteImages == "Vragen" ? Visibility.Visible : Visibility.Collapsed;
 
@@ -885,7 +914,7 @@ public partial class MainWindow : Window
         }
         var name = "msg_" + seq + "_" + Environment.TickCount64 + ".html";
         await File.WriteAllTextAsync(Path.Combine(_viewDir, name), result.Html, new UTF8Encoding(false));
-        if (seq != _renderSeq) return;
+        if (seq != _renderSeq || _msgTab != null) { File.Delete(Path.Combine(_viewDir, name)); return; }
         ReaderView.CoreWebView2.Navigate("https://mail.local/" + name);
         ReaderView.ZoomFactor = Db.Settings.ReaderZoom;
 
@@ -950,8 +979,8 @@ public partial class MainWindow : Window
 
         const string common = "::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:transparent;border-radius:8px;border:3px solid transparent;background-clip:content-box}html:hover::-webkit-scrollbar-thumb{background-color:rgba(128,128,128,.55)}::-webkit-scrollbar-thumb:hover{background-color:rgba(128,128,128,.85)}html,body{margin:0;background:transparent!important;font-family:'Segoe UI Variable Text','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}img{max-width:100%;height:auto}";
         string css = lightCard
-            ? common + "body{padding:6px 12px 24px}.paper{background:#fff;color:#1d1d1f;border-radius:20px;padding:24px;overflow:auto;max-width:920px;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0," + (dark ? ".45" : ".12") + ");border:1px solid rgba(0,0,0,.06)}.paper a{color:#0a66d6}"
-            : common + "body{color:" + fg + ";font-size:15px;line-height:1.72;padding:30px 40px}.wrap{max-width:860px;margin:0 auto;word-wrap:break-word}a{color:" + accent + ";text-decoration:none}a:hover{text-decoration:underline}blockquote{margin:8px 0;padding:3px 0 3px 14px;border-left:3px solid " + accent + ";opacity:.78;border-radius:2px}.sp{height:.8em}";
+            ? common + "body{padding:6px 8px 20px}.paper{background:#fff;color:#1d1d1f;border-radius:8px;padding:clamp(12px,3vw,24px);overflow:auto;max-width:920px;margin:0 auto;border:1px solid rgba(0,0,0,.08)}.paper a{color:#0a66d6}"
+            : common + "body{color:" + fg + ";font-size:15px;line-height:1.65;padding:clamp(12px,4vw,32px)}.wrap{max-width:860px;margin:0 auto;overflow-wrap:anywhere}a{color:" + accent + ";text-decoration:none}a:hover{text-decoration:underline}blockquote{margin:8px 0;padding:3px 0 3px 14px;border-left:3px solid " + accent + ";opacity:.78;border-radius:2px}.sp{height:.8em}";
 
         var full = "<!doctype html><html><head><meta charset='utf-8'><meta name='color-scheme' content='" + (dark ? "dark" : "light") + "'>" + csp + "<style>" + css + "</style></head><body>" +
                    (lightCard ? "<div class='paper'>" + body + "</div>" : "<div class='wrap'>" + body + "</div>") + "</body></html>";
@@ -962,7 +991,7 @@ public partial class MainWindow : Window
     {
         int idx = _messages.IndexOf(current);
         if (idx < 0) return;
-        foreach (var off in new[] { 1, 2, -1, 3, -2 })
+        foreach (var off in new[] { 1, 2, -1, 3, -2 }.Take(Math.Clamp(Db.Settings.PrefetchCount, 0, 5)))
         {
             int n = idx + off;
             if (n < 0 || n >= _messages.Count) continue;
@@ -979,7 +1008,9 @@ public partial class MainWindow : Window
             var dir = Path.Combine(Path.GetTempPath(), "SleekMail", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(dir);
             var path = Path.Combine(dir, MakeSafeName(att.FileName ?? "bijlage.bin"));
+            if (MailInput.IsRiskyAttachment(path) && MessageBox.Show("Dit bestand kan programma's of scripts uitvoeren. Alleen openen als je de afzender en het bestand vertrouwt. Toch openen?", "Bijlage openen", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             using (var fs = File.Create(path)) att.Content.DecodeTo(fs);
+            MarkDownloadedFile(path);
             Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
         }
         catch (Exception ex) { MessageBox.Show(ex.Message, "Bijlage openen"); }
@@ -988,7 +1019,17 @@ public partial class MainWindow : Window
     private static string MakeSafeName(string n)
     {
         foreach (var c in Path.GetInvalidFileNameChars()) n = n.Replace(c, '_');
+        n = n.Trim().TrimEnd('.');
+        if (string.IsNullOrEmpty(n) || n == "." || n == "..") return "bijlage.bin";
+        var stem = Path.GetFileNameWithoutExtension(n).ToUpperInvariant();
+        if (System.Text.RegularExpressions.Regex.IsMatch(stem, @"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$")) n = "_" + n;
         return n;
+    }
+
+    private static void MarkDownloadedFile(string path)
+    {
+        try { File.WriteAllText(path + ":Zone.Identifier", "[ZoneTransfer]\r\nZoneId=3\r\n"); }
+        catch (Exception ex) { App.LogCrash("AttachmentZone", ex); }
     }
 
     // ---------------- Sync / push ----------------
@@ -1077,7 +1118,8 @@ public partial class MainWindow : Window
                     try { await ApplyRulesAsync(acc, m); }
                     catch (Exception ex) { App.LogCrash("Rules", ex); }
                 }
-                foreach (var fm in fresh) { var fcopy = fm; _ = Task.Run(async () => { try { await WarmMessageAsync(acc, fcopy); } catch { } }); }
+                if (IsVisible && WindowState != WindowState.Minimized)
+                    foreach (var fm in fresh.Take(Math.Clamp(Db.Settings.PrefetchCount, 0, 100))) { var fcopy = fm; _ = Task.Run(async () => { try { await WarmMessageAsync(acc, fcopy); } catch { } }); }
                 changed = true;
             }
 
@@ -1190,23 +1232,40 @@ public partial class MainWindow : Window
 
     private async Task ProcessScheduledMailsAsync()
     {
-        foreach (var item in Db.Scheduled.Where(s => s.SendAtUtc <= DateTime.UtcNow).ToList())
+        if (_processingScheduled) return;
+        _processingScheduled = true;
+        try
         {
-            var acc = Db.Accounts.FirstOrDefault(a => a.Id == item.AccountId);
-            if (acc == null) { Db.Scheduled.Remove(item); Db.Save(); continue; }
-            try
+            foreach (var item in Db.Scheduled.Where(s => s.Status == "Pending" && s.SendAtUtc <= DateTime.UtcNow).ToList())
             {
-                await _mail.SendAsync(acc, ComposeWindow.BuildScheduledMime(acc, item));
-                Db.Scheduled.Remove(item);
-                Db.Save();
-            }
-            catch (Exception ex)
-            {
-                App.LogCrash("ScheduledSend", ex);
-                item.SendAtUtc = DateTime.UtcNow.AddMinutes(5);
-                Db.Save();
+                if (!Db.Scheduled.Contains(item) || item.Status != "Pending") continue;
+                try
+                {
+                    var acc = Db.Accounts.FirstOrDefault(a => a.Id == item.AccountId)
+                        ?? throw new InvalidOperationException("Het verzendaccount is verwijderd.");
+                    var message = item.HasSnapshot ? ScheduledStore.Load(item) : ComposeWindow.BuildScheduledMime(acc, item);
+                    // Persist the in-flight marker before SMTP. After a crash it will
+                    // require manual confirmation instead of silently resending.
+                    item.Status = "Sending";
+                    Db.SaveOrThrow();
+                    await _mail.SendAsync(acc, message);
+                    Db.Scheduled.Remove(item);
+                    try { Db.SaveOrThrow(); }
+                    catch { Db.Scheduled.Add(item); throw; }
+                    ScheduledStore.Delete(item);
+                    ShowToast("Gepland bericht verzonden");
+                }
+                catch (Exception ex)
+                {
+                    App.LogCrash("ScheduledSend", ex);
+                    item.Status = "Failed";
+                    item.LastError = ex.Message;
+                    Db.Save();
+                    ShowToast("Gepland bericht vereist aandacht. Open Geplande berichten.");
+                }
             }
         }
+        finally { _processingScheduled = false; }
     }
 
     // ---------------- Toolbar actions ----------------
@@ -1442,11 +1501,12 @@ public partial class MainWindow : Window
 
     private void ShowEmpty(bool force = false)
     {
-        if (_showingEmpty && !force) return;
+        if (_msgTab != null || (_showingEmpty && !force)) return;
         _showingEmpty = true;
         _selectedMsg = null;
         _selectedMime = null;
         _renderSeq++;
+        UpdateReaderActions();
         HeaderCard.Visibility = Visibility.Collapsed;
         BtnLoadRemote.Visibility = Visibility.Collapsed;
         AttachmentChips.Children.Clear();
@@ -1580,6 +1640,7 @@ public partial class MainWindow : Window
     {
         var cm = new ContextMenu { PlacementTarget = BtnMore, Placement = PlacementMode.Bottom };
         cm.Items.Add(Mi("Commandopalet   Ctrl+K", () => { OpenPalette(); return Task.CompletedTask; }));
+        cm.Items.Add(Mi("Geplande berichten", () => { ShowScheduled(); return Task.CompletedTask; }));
         cm.Items.Add(Mi("Opslaan als .eml", () => { SaveEml(); return Task.CompletedTask; }));
         cm.Items.Add(Mi("Afdrukken", () => { PrintMessage(); return Task.CompletedTask; }));
         cm.Items.Add(Mi("Alles in deze map als gelezen markeren", async () =>
@@ -1681,15 +1742,15 @@ public partial class MainWindow : Window
     // ---------------- Splitters / keys ----------------
 
     private void SideSplitter_DragDelta(object sender, DragDeltaEventArgs e) =>
-        ColSide.Width = new GridLength(Math.Clamp(ColSide.Width.Value + e.HorizontalChange, 170, 420));
+        ResizeColumn(true, e.HorizontalChange);
 
     private void ListSplitter_DragDelta(object sender, DragDeltaEventArgs e) =>
-        ColList.Width = new GridLength(Math.Clamp(ColList.Width.Value + e.HorizontalChange, 220, 560));
+        ResizeColumn(false, e.HorizontalChange);
 
     private void Splitter_DragCompleted(object sender, DragCompletedEventArgs e)
     {
-        Db.Settings.SidebarWidth = ColSide.Width.Value;
-        Db.Settings.ListWidth = ColList.Width.Value;
+        Db.Settings.SidebarWidth = _sideSaved;
+        Db.Settings.ListWidth = _listSaved;
         Db.Save();
     }
 
@@ -1716,3 +1777,4 @@ public partial class MainWindow : Window
         else if (k == Key.Escape && SearchBox.Text.Length > 0) { SearchBox.Text = ""; e.Handled = true; }
     }
 }
+

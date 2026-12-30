@@ -577,6 +577,7 @@ public partial class SettingsWindow : Window
             SliderRow("Leeszoom", 0.5, 2.5, s.ReaderZoom, v => Math.Round(v * 100) + "%", v => s.ReaderZoom = Math.Round(v, 2))));
         page.Children.Add(Card("Berichtenlijst",
             Chips("Lijstdichtheid", new[] { ("Compact", "Compact"), ("Normaal", "Normaal"), ("Ruim", "Ruim") }, s.ListDensity, v => s.ListDensity = v),
+            Toggle("Afzenderavatars tonen", s.ShowAvatars, v => { s.ShowAvatars = v; _main.ApplyAppearance(); }),
             SliderRow("Lettergrootte lijst", 10, 20, s.ListFontSize, v => v.ToString("0.0"), v => s.ListFontSize = Math.Round(v, 1))));
         page.Children.Add(Card("Acties en bevestigingen",
             Cols(
@@ -666,7 +667,9 @@ public partial class SettingsWindow : Window
                 {
                     var dlg = new Microsoft.Win32.SaveFileDialog { Filter = "SleekMail-instellingen (*.json)|*.json", FileName = "SleekMail-instellingen.json" };
                     if (dlg.ShowDialog(this) != true) return;
-                    File.WriteAllText(dlg.FileName, System.Text.Json.JsonSerializer.Serialize(Db.Settings, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+                    var node = System.Text.Json.JsonSerializer.SerializeToNode(Db.Settings)!.AsObject();
+                    node.Remove(nameof(AppSettings.GoogleClientSecret));
+                    File.WriteAllText(dlg.FileName, node.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
                     MessageBox.Show("Instellingen geëxporteerd.", "SleekMail");
                 }),
                 ActionBtn("Instellingen importeren…", false, () =>
@@ -675,6 +678,7 @@ public partial class SettingsWindow : Window
                     if (dlg.ShowDialog(this) != true) return;
                     var imported = System.Text.Json.JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(dlg.FileName));
                     if (imported == null) { MessageBox.Show("Dit bestand bevat geen geldige instellingen.", "SleekMail"); return; }
+                    imported.GoogleClientSecret = Db.Settings.GoogleClientSecret;
                     Db.Data.Settings = imported;
                     Db.Save();
                     if (MessageBox.Show("Instellingen geïmporteerd. SleekMail moet herstarten om ze toe te passen. Nu herstarten?", "SleekMail", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes) RestartApp();
@@ -931,3 +935,4 @@ public partial class SettingsWindow : Window
         if (notify) { RefreshRuleList(); MessageBox.Show("Regel opgeslagen.", "SleekMail"); }
     }
 }
+

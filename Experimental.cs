@@ -21,11 +21,11 @@ public static class Experimental
         new("mail.inboxZeroConfetti", "E-mail", "Confetti bij Inbox zero", "Feestelijke confetti wanneer je alles hebt gelezen.", false),
         new("mail.inboxZeroSound", "E-mail", "Geluidje bij Inbox zero", "Speelt een systeemgeluid bij Inbox zero.", false),
         new("mail.greeting", "E-mail", "Begroeting in lege leesweergave", "Goedemorgen/-middag/-avond in plaats van 'Geen bericht geselecteerd'.", false),
-        new("mail.senderMarquee", "E-mail", "Afzendernaam loopt als lopende band", "Een lange afzendernaam schuift als een lopende band wanneer de actieknoppen hem bedekken.", true),
+        new("mail.senderMarquee", "E-mail", "Afzendernaam loopt als lopende band", "Een lange afzendernaam schuift als een lopende band wanneer de actieknoppen hem bedekken.", false),
         new("mail.typeToSearch", "E-mail", "Typ om te zoeken", "Begin met typen in de lijst om meteen in het zoekveld te beginnen.", false),
         new("app.movingBackground", "Algemeen", "Bewegende achtergrond", "Rustige bewegende foto's achter de app, met zachte vervaging. Alle opties staan onder Instellingen > Bewegende achtergrond.", false),
-        new("app.smoothScroll", "Algemeen", "Vloeiend scrollen", "Wielscrollen met versnelling en uitloop overal in de app.", true),
-        new("app.autoHideScrollbars", "Algemeen", "Scrollbalken automatisch verbergen", "Uit = scrollbalken blijven zichtbaar.", true),
+        new("app.smoothScroll", "Algemeen", "Vloeiend scrollen", "Wielscrollen met versnelling en uitloop overal in de app.", false),
+        new("app.autoHideScrollbars", "Algemeen", "Scrollbalken automatisch verbergen", "Uit = scrollbalken blijven zichtbaar.", false),
         new("app.sidebarAnim", "Algemeen", "Zijbalk schuift open/dicht", "Animatie bij Ctrl+B.", true),
         new("app.toastOnTheme", "Algemeen", "Melding bij thema-wissel", "Korte melding wanneer thema, glas of accentkleur verandert.", false),
         new("app.dropFilesCompose", "Algemeen", "Bestanden slepen = nieuw bericht", "Sleep bestanden op het venster om ze als bijlage te mailen.", true),
@@ -34,7 +34,7 @@ public static class Experimental
         new("app.tabDoubleClickNew", "Algemeen", "Dubbelklik op tabbalk = nieuw tabblad", "Dubbelklik op een lege plek in de tabbalk.", true),
         new("app.windowFade", "Algemeen", "Vensters faden in", "Zachte overgang bij het openen van vensters.", true),
         new("app.themeCrossfade", "Algemeen", "Overgang bij thema-wissel", "Korte fade wanneer het thema verandert.", true),
-        new("app.frame120", "Algemeen", "Tot 120 beelden per seconde", "Hoger frame-plafond voor animaties (herstart nodig).", true),
+        new("app.frame120", "Algemeen", "Tot 120 beelden per seconde", "Hoger frame-plafond voor animaties (herstart nodig).", false),
         new("app.taskbarBadge", "Algemeen", "Ongelezen-badge op de taakbalk", "Toont het aantal ongelezen berichten als rode badge op het taakbalkpictogram.", true),
         new("app.trayUnread", "Algemeen", "Ongelezen in systeemvak-tooltip", "De tooltip van het systeemvakpictogram toont het aantal ongelezen berichten.", true),
     };
@@ -68,3 +68,4 @@ public static class Experimental
         Db.Save();
     }
 }
+

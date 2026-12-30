@@ -58,7 +58,7 @@
         </Style>
 
         <Style TargetType="ScrollBar">
-            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Opacity" Value="0.9" />
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Focusable" Value="False" />
             <Setter Property="IsTabStop" Value="False" />
@@ -124,7 +124,7 @@
             <Setter Property="Control.Template">
                 <Setter.Value>
                     <ControlTemplate>
-                        <Border BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="11" Margin="-1" />
+                        <Border BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="8" Margin="-1" />
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -145,8 +145,8 @@
                             <Grid.RenderTransform>
                                 <ScaleTransform x:Name="Sc" ScaleX="1" ScaleY="1" />
                             </Grid.RenderTransform>
-                            <Border x:Name="Base" CornerRadius="10" Background="{TemplateBinding Background}" />
-                            <Border x:Name="Hov" CornerRadius="10" Background="{DynamicResource Tint}" Opacity="0" />
+                            <Border x:Name="Base" CornerRadius="8" Background="{TemplateBinding Background}" />
+                            <Border x:Name="Hov" CornerRadius="8" Background="{DynamicResource Tint}" Opacity="0" />
                             <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
                         </Grid>
                         <ControlTemplate.Triggers>
@@ -210,8 +210,8 @@
                             <Grid.RenderTransform>
                                 <ScaleTransform x:Name="Sc" ScaleX="1" ScaleY="1" />
                             </Grid.RenderTransform>
-                            <Border x:Name="Base" CornerRadius="11" Background="{DynamicResource Accent}" />
-                            <Border x:Name="Hov" CornerRadius="11" Background="{DynamicResource Tint}" Opacity="0" />
+                            <Border x:Name="Base" CornerRadius="8" Background="{DynamicResource Accent}" />
+                            <Border x:Name="Hov" CornerRadius="8" Background="{DynamicResource Tint}" Opacity="0" />
                             <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
                         <ControlTemplate.Triggers>
@@ -271,7 +271,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="11">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
                             <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -298,7 +298,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="PasswordBox">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="11">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8">
                             <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -322,8 +322,8 @@
                     <ControlTemplate TargetType="CheckBox">
                         <StackPanel Orientation="Horizontal" Background="Transparent">
                             <Grid Width="38" Height="22" VerticalAlignment="Center">
-                                <Border CornerRadius="13" Background="{DynamicResource Track}" />
-                                <Border x:Name="OnTrack" CornerRadius="13" Background="{DynamicResource Accent}" Opacity="0" />
+                                <Border CornerRadius="8" Background="{DynamicResource Track}" />
+                                <Border x:Name="OnTrack" CornerRadius="8" Background="{DynamicResource Accent}" Opacity="0" />
                                 <Ellipse Width="16" Height="16" Fill="White" HorizontalAlignment="Left" Margin="3,0,0,0">
                                     <Ellipse.RenderTransform>
                                         <TranslateTransform x:Name="Tr" X="0" />
@@ -399,7 +399,7 @@
                                           IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
-                                        <Border CornerRadius="11" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+                                        <Border CornerRadius="8" Background="{DynamicResource Field}" BorderBrush="{DynamicResource Line}" BorderThickness="1">
                                             <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource Muted}"
                                                        HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" />
                                         </Border>
@@ -411,7 +411,7 @@
                                               ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" />
                             <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
                                 <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}"
-                                        Background="{DynamicResource Menu}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="4" Margin="0,4,0,8">
+                                        Background="{DynamicResource Menu}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="4" Margin="0,4,0,8">
                                     <ScrollViewer CanContentScroll="True">
                                         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
                                     </ScrollViewer>
@@ -445,7 +445,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ContextMenu">
-                        <Border Background="{DynamicResource Menu}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="14" Padding="4">
+                        <Border Background="{DynamicResource Menu}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="4">
                             <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
                         </Border>
                     </ControlTemplate>
@@ -484,7 +484,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
-                        <Border x:Name="Bd" CornerRadius="10" Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="Bd" CornerRadius="8" Background="Transparent" Padding="{TemplateBinding Padding}">
                             <ContentPresenter />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -510,8 +510,8 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
                         <Grid>
-                            <Border x:Name="Bd" CornerRadius="14" Background="{DynamicResource Chip}" />
-                            <Border x:Name="Sel" CornerRadius="14" Background="{DynamicResource Accent}" Opacity="0" />
+                            <Border x:Name="Bd" CornerRadius="8" Background="{DynamicResource Chip}" />
+                            <Border x:Name="Sel" CornerRadius="8" Background="{DynamicResource Accent}" Opacity="0" />
                             <ContentPresenter Margin="13,5,13,5" />
                         </Grid>
                         <ControlTemplate.Triggers>
@@ -591,8 +591,8 @@
                     <ControlTemplate TargetType="TreeViewItem">
                         <StackPanel>
                             <Grid x:Name="Row" Margin="0,1,0,1">
-                                <Border x:Name="Hov" CornerRadius="10" Background="{DynamicResource Tint}" Opacity="0" />
-                                <Border x:Name="Sel" CornerRadius="10" Background="{DynamicResource Accent}" Opacity="0" />
+                                <Border x:Name="Hov" CornerRadius="8" Background="{DynamicResource Tint}" Opacity="0" />
+                                <Border x:Name="Sel" CornerRadius="8" Background="{DynamicResource Accent}" Opacity="0" />
                                 <Grid Margin="{TemplateBinding Padding}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="18" />
@@ -667,3 +667,4 @@
         </Style>
     </Application.Resources>
 </Application>
+

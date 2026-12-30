@@ -148,7 +148,7 @@ public partial class MainWindow
             ItemsPanel = (ItemsPanelTemplate)XamlReader.Parse("<ItemsPanelTemplate " + BNs + "><StackPanel Orientation=\"Horizontal\"/></ItemsPanelTemplate>"),
             AllowDrop = true
         };
-        ScrollViewer.SetHorizontalScrollBarVisibility(_tabStrip, ScrollBarVisibility.Hidden);
+        ScrollViewer.SetHorizontalScrollBarVisibility(_tabStrip, ScrollBarVisibility.Auto);
         ScrollViewer.SetVerticalScrollBarVisibility(_tabStrip, ScrollBarVisibility.Disabled);
         System.Windows.Automation.AutomationProperties.SetName(_tabStrip, "Tabbladen");
         _tabStrip.SelectionChanged += TabStrip_SelectionChanged;
@@ -362,6 +362,9 @@ public partial class MainWindow
     private void HideSurfaces()
     {
         _msgTab = null;
+        ++_btSeq; ++_renderSeq;
+        _selectedMsg = null; _selectedMime = null; _tvMime = null;
+        UpdateReaderActions();
         _contentGrid.Visibility = Visibility.Collapsed;
         _msgTabView.Visibility = Visibility.Collapsed;
     }
@@ -370,6 +373,9 @@ public partial class MainWindow
     {
         HideSurfaces();
         _contentGrid.Visibility = Visibility.Visible;
+        SearchBox.IsEnabled = true;
+        BtnSidebar.IsEnabled = true;
+        _showingEmpty = false;
         _accountTabFilter = string.IsNullOrEmpty(t.AccountId) ? null : t.AccountId;
         SearchBox.Text = t.Search ?? "";
         SelectQuickFilter(string.IsNullOrEmpty(t.Quick) ? "Alle" : t.Quick);
@@ -409,12 +415,14 @@ public partial class MainWindow
     {
         HideSurfaces();
         _msgTab = t;
+        SearchBox.IsEnabled = false;
+        BtnSidebar.IsEnabled = false;
         _msgTabView.Visibility = Visibility.Visible;
         UI.FadeIn(_msgTabView, 160);
         try
         {
             if (_tabReader != null && !_tabReaderReady) await InitTabReaderAsync();
-            await RenderMsgTabAsync(t);
+            if (_msgTab == t) await RenderMsgTabAsync(t);
         }
         catch (Exception ex) { App.LogCrash("MsgTab", ex); }
     }
@@ -426,6 +434,8 @@ public partial class MainWindow
         await _tabReader.EnsureCoreWebView2Async();
         var core = _tabReader.CoreWebView2;
         core.Settings.IsScriptEnabled = false;
+        core.Settings.AreHostObjectsAllowed = false;
+        core.Settings.IsWebMessageEnabled = false;
         core.Settings.AreDevToolsEnabled = false;
         core.SetVirtualHostNameToFolderMapping("mail.local", _viewDir, CoreWebView2HostResourceAccessKind.Allow);
         core.NavigationStarting += (_, a) =>
@@ -433,9 +443,9 @@ public partial class MainWindow
             var uri = a.Uri ?? "";
             if (uri.StartsWith("https://mail.local/", StringComparison.OrdinalIgnoreCase) || uri.StartsWith("about:", StringComparison.OrdinalIgnoreCase) || uri.StartsWith("data:", StringComparison.OrdinalIgnoreCase)) return;
             a.Cancel = true;
-            OpenExternal(uri);
+            if (a.IsUserInitiated) OpenExternal(uri);
         };
-        core.NewWindowRequested += (_, a) => { a.Handled = true; OpenExternal(a.Uri); };
+        core.NewWindowRequested += (_, a) => { a.Handled = true; if (a.IsUserInitiated) OpenExternal(a.Uri); };
         _tabReader.ZoomFactor = Db.Settings.ReaderZoom;
         _tabReaderReady = true;
     }
@@ -446,6 +456,8 @@ public partial class MainWindow
         if (msg == null) return;
         int seq = ++_btSeq;
         _selectedMsg = msg; _selectedMime = null; _tvMime = null;
+        UpdateReaderActions();
+        ShowReaderStatus(_tabReader, "Bericht laden…");
         _tvInitial.Text = msg.Initial;
         _tvAvatar.Background = msg.AvatarBrush;
         _tvSubject.Text = msg.Subject;
@@ -459,8 +471,10 @@ public partial class MainWindow
         try
         {
             var mime = await GetMimeFastAsync(acc, msg);
-            if (seq != _btSeq || _msgTab != t || mime == null) return;
+            if (seq != _btSeq || _msgTab != t) return;
+            if (mime == null) { ShowReaderStatus(_tabReader, "Bericht kon niet worden geladen."); return; }
             _selectedMime = mime; _tvMime = mime;
+            UpdateReaderActions();
 
             if (msg.Unread)
             {
@@ -493,7 +507,7 @@ public partial class MainWindow
     {
         if (_tabReader == null || !_tabReaderReady) return;
         var result = await GetHtmlFastAsync(mime, _msgTab?.Msg?.MsgId() ?? "", allowRemote);
-        if (seq != _btSeq && !allowRemote) return;
+        if (seq != _btSeq || _msgTab == null) return;
         _tvRemote.Visibility = result.HasRemote && !allowRemote && Db.Settings.RemoteImages == "Vragen" ? Visibility.Visible : Visibility.Collapsed;
         if (result.Html.Length < 1_500_000)
         {
@@ -503,6 +517,7 @@ public partial class MainWindow
         }
         var name = "tab_" + seq + "_" + Environment.TickCount64 + ".html";
         await File.WriteAllTextAsync(Path.Combine(_viewDir, name), result.Html, new UTF8Encoding(false));
+        if (seq != _btSeq || _msgTab == null) { File.Delete(Path.Combine(_viewDir, name)); return; }
         _tabReader.CoreWebView2.Navigate("https://mail.local/" + name);
         _tabReader.ZoomFactor = Db.Settings.ReaderZoom;
         _viewFiles.Enqueue(name);
@@ -689,3 +704,4 @@ public partial class MainWindow
         };
     }
 }
+
